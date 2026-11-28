@@ -1,0 +1,26 @@
+FROM dunglas/frankenphp:1-php8.4
+
+RUN install-php-extensions pdo_pgsql mbstring exif pcntl bcmath gd intl zip redis
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /app
+
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-interaction --no-scripts --prefer-dist
+
+COPY . .
+RUN composer dump-autoload --optimize --no-dev && \
+    chown -R www-data:www-data /app/storage /app/bootstrap/cache
+
+COPY docker-entrypoint.prod.sh /usr/local/bin/docker-entrypoint.prod.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.prod.sh
+
+ENV SERVER_NAME=:8000
+ENV APP_ENV=production
+ENV APP_DEBUG=false
+
+EXPOSE 8000
+
+ENTRYPOINT ["docker-entrypoint.prod.sh"]
+CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]

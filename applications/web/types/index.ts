@@ -1,50 +1,61 @@
+export interface SkillCategoryRef {
+    name: string;
+    slug: string;
+    order: number;
+}
+
 export interface Skill {
     id: string;
     name: string;
-    icon_url?: string;
-    proficiency_level?: number;
+    slug: string;
+    icon_url: string | null;
+    proficiency_level: number;
+    is_highlight: boolean;
+    category?: SkillCategoryRef;
 }
 
 export interface SkillCategory {
-    id: string;
     name: string;
     slug: string;
-    skills: Skill[];
+    order: number;
+    skills?: Skill[] | null;
 }
 
 export interface Project {
     id: string;
     title: string;
     slug: string;
-    short_description: string;
-    content: string;
-    repository_url: string;
-    live_url: string;
-    thumbnail_url: string;
-    skills: Skill[];
-    started_at?: string;
-    finished_at?: string;
+    short_description: string | null;
+    content: string | null;
+    repository_url: string | null;
+    live_url: string | null;
+    thumbnail_url: string | null;
+    started_at: string | null;
+    finished_at: string | null;
+    is_featured: boolean;
+    skills: Skill[] | null;
 }
 
 export interface Experience {
     id: string;
     company_name: string;
     role: string;
-    description: string;
-    results?: string[];
+    description: string | null;
+    results: string[] | null;
     start_date: string;
     end_date: string | null;
+    is_current: boolean;
 }
 
 export interface Profile {
     id: string;
     name: string;
     headline: string;
-    bio: string;
-    avatar_url: string;
-    github_url: string;
-    linkedin_url: string;
-    cv_url: string;
+    bio: string | null;
+    avatar_url: string | null;
+    github_url: string | null;
+    linkedin_url: string | null;
+    cv_url: string | null;
 }
 
 export interface SoftSkill {

@@ -1,126 +1,264 @@
-import Link from 'next/link';
+import type { IconType } from 'react-icons';
+import { FaGithub } from 'react-icons/fa';
+import { LuArrowUpRight, LuBoxes, LuDatabase, LuLayers, LuServer, LuWorkflow } from 'react-icons/lu';
+import {
+    SiCaddy,
+    SiDocker,
+    SiGithubactions,
+    SiGo,
+    SiLaravel,
+    SiNextdotjs,
+    SiOracle,
+    SiPostgresql,
+    SiRedis,
+    SiTailwindcss,
+    SiTypescript,
+} from 'react-icons/si';
+import SystemDiagram from '@/components/architecture/SystemDiagram';
+import Reveal from '@/components/ui/Reveal';
+import SpotlightGroup from '@/components/ui/SpotlightGroup';
+import { vars } from '@/lib/css';
+import { site } from '@/lib/site';
 
 export const metadata = {
     title: 'Arquitetura do Sistema | Ciro Oliveira',
     description: 'Deep dive na engenharia por trás deste portfólio: Go, Microservices e Cloud.',
+    alternates: { canonical: '/architecture' },
 };
+
+interface Tech {
+    name: string;
+    desc: string;
+    icon: IconType;
+    color: string;
+}
+
+interface StackGroup {
+    title: string;
+    icon: IconType;
+    items: Tech[];
+}
+
+const stack: StackGroup[] = [
+    {
+        title: 'Frontend',
+        icon: LuLayers,
+        items: [
+            { name: 'Next.js 16', desc: 'App Router & SSR', icon: SiNextdotjs, color: 'var(--fg)' },
+            { name: 'Tailwind CSS', desc: 'Styling & Typography', icon: SiTailwindcss, color: '#38bdf8' },
+            { name: 'TypeScript', desc: 'Type Safety', icon: SiTypescript, color: '#4a8fe0' },
+        ],
+    },
+    {
+        title: 'Core Backend',
+        icon: LuServer,
+        items: [
+            { name: 'Go (Golang)', desc: 'High Perf. API', icon: SiGo, color: '#00add8' },
+            { name: 'Chi Router', desc: 'Lightweight HTTP', icon: SiGo, color: '#00add8' },
+            { name: 'Asynq', desc: 'Redis Job Queue', icon: LuWorkflow, color: 'var(--accent-text)' },
+        ],
+    },
+    {
+        title: 'Data & CMS',
+        icon: LuDatabase,
+        items: [
+            { name: 'Laravel', desc: 'Headless CMS', icon: SiLaravel, color: '#ff2d20' },
+            { name: 'PostgreSQL', desc: 'Relational DB', icon: SiPostgresql, color: '#6d8ff7' },
+            { name: 'Redis', desc: 'Cache & Queue Broker', icon: SiRedis, color: '#ff4438' },
+        ],
+    },
+    {
+        title: 'Infraestrutura',
+        icon: LuBoxes,
+        items: [
+            { name: 'Docker', desc: 'Containerization', icon: SiDocker, color: '#2496ed' },
+            { name: 'Oracle OCI', desc: 'Object Storage (S3)', icon: SiOracle, color: '#f80000' },
+            { name: 'Caddy', desc: 'Reverse Proxy & SSL', icon: SiCaddy, color: '#22b638' },
+            { name: 'GitHub Actions', desc: 'CI/CD Pipeline', icon: SiGithubactions, color: '#4a8fe0' },
+        ],
+    },
+];
+
+const endpoints: { method: 'GET' | 'POST'; path: string; note?: string }[] = [
+    { method: 'GET', path: '/health' },
+    { method: 'GET', path: '/v1/profile' },
+    { method: 'GET', path: '/v1/projects' },
+    { method: 'GET', path: '/v1/projects/{slug}' },
+    { method: 'GET', path: '/v1/skills' },
+    { method: 'GET', path: '/v1/experiences' },
+    { method: 'GET', path: '/v1/soft-skills' },
+    { method: 'POST', path: '/v1/contact', note: 'rate limit 3/h' },
+];
 
 export default function ArchitecturePage() {
     return (
-        <main className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-20">
-            <section className="bg-white dark:bg-gray-800 py-20 border-b border-gray-200 dark:border-gray-700">
-                <div className="max-w-4xl mx-auto px-4 text-center">
-                    <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white mb-6">
-                        Como este portfólio foi construído?
-                    </h1>
-                    <p className="text-xl text-gray-600 dark:text-gray-300 leading-relaxed">
-                        Isto não é apenas um site estático. É um sistema distribuído
-                        focado em performance, desacoplamento e automação.
+        <main id="main" className="relative isolate overflow-x-clip">
+            <div aria-hidden className="page-grid absolute inset-x-0 top-0 -z-10 h-[44rem]" />
+            <div
+                aria-hidden
+                className="absolute top-[-14rem] left-1/2 -z-10 size-[40rem] -translate-x-1/2 rounded-full bg-accent opacity-[0.13] blur-[120px] light:opacity-40"
+            />
+
+            <section className="shell pt-36 pb-16 text-center sm:pt-44 sm:pb-20">
+                <p className="hero-in eyebrow justify-center" style={vars({ '--i': 0 })}>
+                    <span className="text-accent-text">$</span> cat ARCHITECTURE.md
+                </p>
+                <h1
+                    className="hero-in mx-auto mt-6 max-w-4xl text-[clamp(2.5rem,6.6vw,5rem)] leading-[0.98] font-semibold tracking-[-0.045em] text-balance"
+                    style={vars({ '--i': 1 })}
+                >
+                    Como este portfólio foi construído?
+                </h1>
+                <p
+                    className="hero-in mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-pretty text-muted sm:text-xl"
+                    style={vars({ '--i': 2 })}
+                >
+                    Isto não é apenas um site estático. É um sistema distribuído focado em performance, desacoplamento e automação.
+                </p>
+            </section>
+
+            <section className="shell pb-24 sm:pb-32">
+                <Reveal>
+                    <div className="mb-8 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+                        <div>
+                            <p className="eyebrow">
+                                <span className="text-accent-text">01</span>
+                                <span aria-hidden className="h-px w-8 bg-line-strong" />
+                                visão geral
+                            </p>
+                            <h2 className="mt-5 text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">Visão Geral da Arquitetura</h2>
+                        </div>
+                        <p className="max-w-sm text-sm leading-relaxed text-muted md:text-right">
+                            Escolha um fluxo e acompanhe o caminho da requisição pelos componentes.
+                        </p>
+                    </div>
+
+                    <SystemDiagram />
+
+                    <p className="mt-5 text-center text-sm text-subtle">
+                        Diagrama de Containers (Nível 2 do Modelo C4) representando o fluxo de rede e componentes do sistema.{' '}
+                        <a href="/architecture-diagram.png" target="_blank" rel="noopener noreferrer" className="link-underline text-muted">
+                            Ver versão estática
+                        </a>
                     </p>
+                </Reveal>
+            </section>
+
+            <section className="shell pb-24 sm:pb-32">
+                <div className="grid gap-5 lg:grid-cols-3">
+                    <Reveal>
+                        <article className="card h-full p-7 sm:p-8">
+                            <p className="font-mono text-xs text-subtle">02</p>
+                            <h3 className="mt-3 text-2xl font-semibold tracking-[-0.025em]">Backend Híbrido</h3>
+                            <p className="mt-4 leading-relaxed text-muted">
+                                Utilizei uma abordagem <strong className="font-semibold text-fg">Headless CMS</strong>. O{' '}
+                                <span className="font-semibold text-rose">Laravel Filament</span> gerencia o conteúdo (BD) pela sua velocidade
+                                de desenvolvimento, enquanto uma <span className="font-semibold text-cyan">API em Go</span> serve os dados
+                                publicamente.
+                            </p>
+                            <p className="mt-4 leading-relaxed text-muted">
+                                Isso garante que o painel administrativo tenha a robustez do PHP, mas o site final tenha a performance bruta e
+                                o baixo consumo de memória do Go.
+                            </p>
+                        </article>
+                    </Reveal>
+
+                    <Reveal delay={90}>
+                        <article className="card h-full p-7 sm:p-8">
+                            <p className="font-mono text-xs text-subtle">03</p>
+                            <h3 className="mt-3 text-2xl font-semibold tracking-[-0.025em]">Mensageria & Resiliência</h3>
+                            <p className="mt-4 leading-relaxed text-muted">
+                                Para o formulário de contato, implementei uma arquitetura assíncrona usando{' '}
+                                <strong className="font-semibold text-fg">Redis</strong> e{' '}
+                                <strong className="font-semibold text-fg">Go Workers</strong>.
+                            </p>
+                            <p className="mt-4 leading-relaxed text-muted">
+                                A API apenas enfileira a solicitação. Um worker separado processa o envio para o Discord e Telegram. Isso
+                                garante que, mesmo sob carga alta ou falha de rede externa, nenhuma mensagem de contato seja perdida.
+                            </p>
+                        </article>
+                    </Reveal>
+
+                    <Reveal delay={180}>
+                        <div data-scope="dark" className="terminal h-full">
+                            <div className="flex h-10 items-center gap-2 border-b border-line bg-surface px-4">
+                                <span aria-hidden className="size-3 rounded-full bg-[#ff5f57]" />
+                                <span aria-hidden className="size-3 rounded-full bg-[#febc2e]" />
+                                <span aria-hidden className="size-3 rounded-full bg-[#28c840]" />
+                                <p className="ml-3 truncate text-xs text-subtle">api go · rotas públicas</p>
+                            </div>
+                            <div className="p-5">
+                                <ul className="space-y-1.5">
+                                    {endpoints.map((endpoint) => (
+                                        <li key={endpoint.path} className="flex items-baseline gap-3">
+                                            <span className={`w-9 shrink-0 font-semibold ${endpoint.method === 'GET' ? 'text-cyan' : 'text-accent-text'}`}>
+                                                {endpoint.method}
+                                            </span>
+                                            <span className="text-fg/90">{endpoint.path}</span>
+                                            {endpoint.note && <span className="ml-auto text-[11px] whitespace-nowrap text-amber">{endpoint.note}</span>}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        </div>
+                    </Reveal>
                 </div>
             </section>
 
-            <div className="max-w-5xl mx-auto px-4 mt-16 space-y-24">
-                <section>
-                    <div className="flex items-center gap-4 mb-8">
-                        <div className="h-10 w-1 bg-blue-600 rounded-full"></div>
-                        <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Visão Geral da Arquitetura</h2>
-                    </div>
-
-                    <div className="bg-white dark:bg-gray-800 p-4 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
-                        <img
-                            src="/architecture-diagram.png"
-                            alt="Diagrama de Arquitetura do Sistema - Modelo C4 Nível 2"
-                            className="w-full h-auto bg-white p-6 rounded-xl border border-gray-100"
-                        />
-                    </div>
-                    <p className="mt-4 text-gray-500 text-sm text-center">
-                        Diagrama de Containers (Nível 2 do Modelo C4) representando o fluxo de rede e componentes do sistema.
+            <section className="shell pb-24 sm:pb-32">
+                <Reveal className="mb-10 text-center">
+                    <p className="eyebrow justify-center">
+                        <span className="text-accent-text">04</span>
+                        <span aria-hidden className="h-px w-8 bg-line-strong" />
+                        stack
                     </p>
-                </section>
+                    <h2 className="mt-5 text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">Tech Stack</h2>
+                </Reveal>
 
-                <section className="grid md:grid-cols-2 gap-12">
-                    <div className="space-y-6">
-                        <h3 className="text-2xl font-bold text-gray-900 dark:text-white">Backend Híbrido</h3>
-                        <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-                            Utilizei uma abordagem <strong>Headless CMS</strong>. O <span className="text-red-500 font-bold">Laravel Filament</span> gerencia o conteúdo (BD) pela sua velocidade de desenvolvimento, enquanto uma <span className="text-blue-500 font-bold">API em Go</span> serve os dados publicamente.
-                        </p>
-                        <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-                            Isso garante que o painel administrativo tenha a robustez do PHP, mas o site final tenha a performance bruta e o baixo consumo de memória do Go.
-                        </p>
-                    </div>
-                    <div className="space-y-6">
-                        <h3 className="text-2xl font-bold text-gray-900 dark:text-white">Mensageria & Resiliência</h3>
-                        <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-                            Para o formulário de contato, implementei uma arquitetura assíncrona usando <strong>Redis</strong> e <strong>Go Workers</strong>.
-                        </p>
-                        <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-                            A API apenas enfileira a solicitação. Um worker separado processa o envio para o Discord e Telegram. Isso garante que, mesmo sob carga alta ou falha de rede externa, nenhuma mensagem de contato seja perdida.
-                        </p>
-                    </div>
-                </section>
+                <SpotlightGroup className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
+                    {stack.map((group, index) => {
+                        const GroupIcon = group.icon;
 
-                <section>
-                    <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-10 text-center">Tech Stack</h2>
+                        return (
+                            <Reveal key={group.title} delay={index * 80}>
+                                <div className="spot card h-full p-6">
+                                    <div className="flex items-center gap-3">
+                                        <span className="flex size-9 items-center justify-center rounded-lg border border-accent-text/25 bg-accent-text/10 text-accent-text">
+                                            <GroupIcon className="size-4" aria-hidden />
+                                        </span>
+                                        <h3 className="text-lg font-semibold tracking-[-0.02em]">{group.title}</h3>
+                                    </div>
+                                    <ul className="mt-6 space-y-4">
+                                        {group.items.map((tech) => {
+                                            const TechIcon = tech.icon;
 
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                        <StackCard title="Frontend" color="border-blue-500">
-                            <TechItem name="Next.js 14" desc="App Router & SSR" />
-                            <TechItem name="Tailwind CSS" desc="Styling & Typography" />
-                            <TechItem name="TypeScript" desc="Type Safety" />
-                        </StackCard>
+                                            return (
+                                                <li key={tech.name} className="flex items-center gap-3">
+                                                    <TechIcon className="size-5 shrink-0" style={{ color: tech.color }} aria-hidden />
+                                                    <span className="min-w-0">
+                                                        <span className="block text-sm font-medium text-fg">{tech.name}</span>
+                                                        <span className="block font-mono text-[11px] text-subtle">{tech.desc}</span>
+                                                    </span>
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
+                                </div>
+                            </Reveal>
+                        );
+                    })}
+                </SpotlightGroup>
+            </section>
 
-                        <StackCard title="Core Backend" color="border-cyan-500">
-                            <TechItem name="Go (Golang)" desc="High Perf. API" />
-                            <TechItem name="Chi Router" desc="Lightweight HTTP" />
-                            <TechItem name="Asynq" desc="Redis Job Queue" />
-                        </StackCard>
-
-                        <StackCard title="Data & CMS" color="border-purple-500">
-                            <TechItem name="Laravel" desc="Headless CMS" />
-                            <TechItem name="PostgreSQL" desc="Relational DB" />
-                            <TechItem name="Redis" desc="Cache & Queue Broker" />
-                        </StackCard>
-
-                        <StackCard title="Infraestrutura" color="border-orange-500">
-                            <TechItem name="Docker" desc="Containerization" />
-                            <TechItem name="Oracle OCI" desc="Object Storage (S3)" />
-                            <TechItem name="Caddy" desc="Reverse Proxy & SSL" />
-                            <TechItem name="GitHub Actions" desc="CI/CD Pipeline" />
-                        </StackCard>
-                    </div>
-                </section>
-
-                <section className="text-center py-10">
-                    <Link
-                        href="https://github.com/ciroDourado/Portfolio"
-                        target="_blank"
-                        className="inline-flex items-center px-8 py-4 bg-gray-900 text-white rounded-full font-bold hover:bg-gray-800 transition shadow-lg"
-                    >
+            <section className="shell pb-28 text-center sm:pb-36">
+                <Reveal>
+                    <a href={site.repositoryUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary h-13 px-7 text-base">
+                        <FaGithub className="size-5" aria-hidden />
                         Ver Código Fonte no GitHub
-                    </Link>
-                </section>
-            </div>
+                        <LuArrowUpRight className="size-4" aria-hidden />
+                    </a>
+                </Reveal>
+            </section>
         </main>
     );
-}
-
-function StackCard({ title, children, color }: { title: string, children: React.ReactNode, color: string }) {
-    return (
-        <div className={`bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border-t-4 ${color}`}>
-            <h4 className="font-bold text-lg mb-4 text-gray-900 dark:text-white">{title}</h4>
-            <ul className="space-y-3">
-                {children}
-            </ul>
-        </div>
-    )
-}
-
-function TechItem({ name, desc }: { name: string, desc: string }) {
-    return (
-        <li className="flex justify-between items-center text-sm">
-            <span className="font-medium text-gray-700 dark:text-gray-200">{name}</span>
-            <span className="text-gray-400 text-xs">{desc}</span>
-        </li>
-    )
 }

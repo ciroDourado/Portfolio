@@ -48,6 +48,7 @@ class ManageProfile extends Page
                     RichEditor::make('bio')
                         ->columnSpanFull(),
                     FileUpload::make('avatar_url')
+                        ->disk('public')
                         ->image()
                         ->directory('profiles')
                         ->visibility('public'),
@@ -56,6 +57,7 @@ class ManageProfile extends Page
                     TextInput::make('linkedin_url')
                         ->url(),
                     FileUpload::make('cv_url')
+                        ->disk('public')
                         ->directory('resumes')
                         ->visibility('public'),
                 ])

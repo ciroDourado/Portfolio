@@ -11,10 +11,11 @@ export async function fetchAPI<T>(endpoint: string): Promise<T> {
 
     const res = await fetch(url, {
         next: {revalidate: 60},
+        signal: AbortSignal.timeout(8000),
     });
 
     if (!res.ok) {
-        throw new Error(`Erro na API: ${res.statusText}`);
+        throw new Error(`Erro na API: ${res.status} ${res.statusText}`);
     }
 
     return res.json();

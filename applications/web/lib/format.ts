@@ -79,11 +79,7 @@ export function hasContent(html: string | null | undefined): html is string {
 }
 
 export function shortHash(id: string): string {
-    const hex = id.toLowerCase().replace(/[^0-9a-f]/g, '');
-
-    if (hex.length >= 7) return hex.slice(0, 7);
-
-    return hashString(id).toString(16).padStart(7, '0').slice(0, 7);
+    return hashString(id).toString(16).padStart(8, '0').slice(0, 7);
 }
 
 export function hashString(value: string): number {

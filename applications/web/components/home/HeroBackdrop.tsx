@@ -20,8 +20,7 @@ export default function HeroBackdrop() {
             frame = requestAnimationFrame(() => {
                 const rect = parent.getBoundingClientRect();
 
-                element.style.setProperty('--mx', `${event.clientX - rect.left}px`);
-                element.style.setProperty('--my', `${event.clientY - rect.top}px`);
+                element.style.setProperty('--spot-pos', `${event.clientX - rect.left}px ${event.clientY - rect.top}px`);
                 element.dataset.active = 'true';
             });
         };

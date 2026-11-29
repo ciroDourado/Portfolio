@@ -21,8 +21,7 @@ export default function SpotlightGroup({ className, children }: SpotlightGroupPr
             for (const element of container.querySelectorAll<HTMLElement>('.spot')) {
                 const rect = element.getBoundingClientRect();
 
-                element.style.setProperty('--mx', `${clientX - rect.left}px`);
-                element.style.setProperty('--my', `${clientY - rect.top}px`);
+                element.style.setProperty('--spot-pos', `${clientX - rect.left}px ${clientY - rect.top}px`);
             }
         });
     };

@@ -1,21 +1,48 @@
 import { cache } from 'react';
-import { fetchAPI } from '@/lib/api';
+import { ApiError, fetchAPI } from '@/lib/api';
 import { Experience, Profile, Project, SkillCategory, SoftSkill } from '@/types';
 
-async function load<T>(endpoint: string, fallback: T, label: string): Promise<T> {
+export type ProfileIssue = { kind: 'missing' } | { kind: 'error'; status: number } | { kind: 'offline' };
+
+interface Loaded<T> {
+    data: T;
+    ok: boolean;
+    errorStatus: number | null;
+}
+
+async function request<T>(endpoint: string, fallback: T, label: string): Promise<Loaded<T>> {
     try {
         const data = await fetchAPI<T | null>(endpoint);
-        return data ?? fallback;
+        return { data: data ?? fallback, ok: true, errorStatus: null };
     } catch (error) {
         console.error(`Falha ao carregar ${label}:`, error);
-        return fallback;
+        return { data: fallback, ok: false, errorStatus: error instanceof ApiError ? error.status : null };
     }
 }
 
-export const getProfile = cache(() => load<Profile | null>('/profile', null, 'perfil'));
+async function load<T>(endpoint: string, fallback: T, label: string): Promise<T> {
+    return (await request(endpoint, fallback, label)).data;
+}
+
+const requestProfile = cache(() => request<Profile | null>('/profile', null, 'perfil'));
+
+const requestProjects = cache(() => request<Project[]>('/projects', [], 'projetos'));
+
+export const getProfile = cache(async () => (await requestProfile()).data);
+
+export const getProfileIssue = cache(async (): Promise<ProfileIssue | null> => {
+    const [profile, projects] = await Promise.all([requestProfile(), requestProjects()]);
+
+    if (profile.data) return null;
+    if (profile.ok) return { kind: 'missing' };
+    if (profile.errorStatus === null) return { kind: 'offline' };
+    if (projects.ok) return { kind: 'missing' };
+
+    return { kind: 'error', status: profile.errorStatus };
+});
 
 export const getProjects = cache(async () => {
-    const projects = await load<Project[]>('/projects', [], 'projetos');
+    const { data: projects } = await requestProjects();
 
     return projects
         .map((project, index) => ({ project, index }))

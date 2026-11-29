@@ -6,7 +6,7 @@ import Hero from '@/components/home/Hero';
 import ProjectsSection from '@/components/home/ProjectsSection';
 import SkillMarquee from '@/components/home/SkillMarquee';
 import SkillsSection from '@/components/home/SkillsSection';
-import { getExperiences, getProfile, getProjects, getSkillCategories, getSoftSkills } from '@/lib/data';
+import { getExperiences, getProfile, getProfileIssue, getProjects, getSkillCategories, getSoftSkills } from '@/lib/data';
 import { stripHtml } from '@/lib/format';
 import { getHandle, getSocialLinks, site } from '@/lib/site';
 
@@ -33,8 +33,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const [profile, projects, experiences, categories, softSkills] = await Promise.all([
+  const [profile, profileIssue, projects, experiences, categories, softSkills] = await Promise.all([
     getProfile(),
+    getProfileIssue(),
     getProjects(),
     getExperiences(),
     getSkillCategories(),
@@ -46,7 +47,14 @@ export default async function Home() {
 
   return (
       <main id="main">
-        <Hero handle={handle} profile={profile} projects={projects} categories={categories} socialLinks={socialLinks} />
+        <Hero
+          handle={handle}
+          profile={profile}
+          profileIssue={profileIssue}
+          projects={projects}
+          categories={categories}
+          socialLinks={socialLinks}
+        />
         <SkillMarquee categories={categories} />
         <ProjectsSection projects={projects} />
         <SkillsSection categories={categories} />

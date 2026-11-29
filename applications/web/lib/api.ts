@@ -5,6 +5,16 @@ const getBaseUrl = () => {
     return process.env.NEXT_PUBLIC_API_URL;
 };
 
+export class ApiError extends Error {
+    readonly status: number;
+
+    constructor(status: number, statusText: string) {
+        super(`Erro na API: ${status} ${statusText}`);
+        this.name = 'ApiError';
+        this.status = status;
+    }
+}
+
 export async function fetchAPI<T>(endpoint: string): Promise<T> {
     const baseUrl = getBaseUrl();
     const url = `${baseUrl}${endpoint}`;
@@ -15,7 +25,7 @@ export async function fetchAPI<T>(endpoint: string): Promise<T> {
     });
 
     if (!res.ok) {
-        throw new Error(`Erro na API: ${res.status} ${res.statusText}`);
+        throw new ApiError(res.status, res.statusText);
     }
 
     return res.json();

@@ -4,6 +4,7 @@ import HeroTerminal from '@/components/home/HeroTerminal';
 import SmartImage from '@/components/ui/SmartImage';
 import SocialIcon from '@/components/ui/SocialIcon';
 import { vars } from '@/lib/css';
+import type { ProfileIssue } from '@/lib/data';
 import { hasContent, initials } from '@/lib/format';
 import { site, SocialLink } from '@/lib/site';
 import { Profile, Project, SkillCategory } from '@/types';
@@ -11,12 +12,13 @@ import { Profile, Project, SkillCategory } from '@/types';
 interface HeroProps {
     handle: string;
     profile: Profile | null;
+    profileIssue: ProfileIssue | null;
     projects: Project[];
     categories: SkillCategory[];
     socialLinks: SocialLink[];
 }
 
-export default function Hero({ handle, profile, projects, categories, socialLinks }: HeroProps) {
+export default function Hero({ handle, profile, profileIssue, projects, categories, socialLinks }: HeroProps) {
     const name = profile?.name?.trim() || site.name;
     const [firstName, ...otherNames] = name.split(/\s+/);
     const iconLinks = socialLinks.filter((link) => link.kind !== 'cv');
@@ -113,7 +115,13 @@ export default function Hero({ handle, profile, projects, categories, socialLink
                 </div>
 
                 <div className="hero-in relative" style={vars({ '--i': 3 })}>
-                    <HeroTerminal handle={handle} profile={profile} projects={projects} categories={categories} />
+                    <HeroTerminal
+                        handle={handle}
+                        profile={profile}
+                        profileIssue={profileIssue}
+                        projects={projects}
+                        categories={categories}
+                    />
                 </div>
             </div>
 

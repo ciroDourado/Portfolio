@@ -1,10 +1,12 @@
 import { Fragment } from 'react';
 import { vars } from '@/lib/css';
+import type { ProfileIssue } from '@/lib/data';
 import { Profile, Project, SkillCategory } from '@/types';
 
 interface HeroTerminalProps {
     handle: string;
     profile: Profile | null;
+    profileIssue: ProfileIssue | null;
     projects: Project[];
     categories: SkillCategory[];
 }
@@ -20,7 +22,7 @@ const MAX_PROJECTS = 6;
 const MAX_CATEGORIES = 5;
 const MAX_SKILLS = 4;
 
-export default function HeroTerminal({ handle, profile, projects, categories }: HeroTerminalProps) {
+export default function HeroTerminal({ handle, profile, profileIssue, projects, categories }: HeroTerminalProps) {
     const blocks: Block[] = [];
 
     if (profile) {
@@ -32,6 +34,16 @@ export default function HeroTerminal({ handle, profile, projects, categories }: 
                     <p className="text-muted">{profile.headline}</p>
                 </>
             ),
+        });
+    } else if (profileIssue?.kind === 'missing') {
+        blocks.push({
+            command: 'curl -s api/v1/profile',
+            output: <p className="text-amber">perfil ainda não cadastrado</p>,
+        });
+    } else if (profileIssue?.kind === 'error') {
+        blocks.push({
+            command: 'curl -s api/v1/profile',
+            output: <p className="text-rose">{`curl: (22) a API respondeu com erro HTTP ${profileIssue.status}`}</p>,
         });
     } else {
         blocks.push({

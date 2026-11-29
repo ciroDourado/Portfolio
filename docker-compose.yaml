@@ -38,6 +38,7 @@ services:
         condition: service_healthy
     environment:
       APP_URL: http://localhost:8000
+      FILESYSTEM_DISK: public
       DB_CONNECTION: pgsql
       DB_HOST: database
       DB_PORT: 5432

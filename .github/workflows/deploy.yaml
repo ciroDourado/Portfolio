@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -58,4 +59,4 @@ jobs:
             cd /opt/portfolio
             docker compose -f docker-compose.prod.yaml pull
             docker compose -f docker-compose.prod.yaml up -d
-            docker image prune -af
+            docker image prune -f

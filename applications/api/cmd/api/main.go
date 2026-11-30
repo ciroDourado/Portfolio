@@ -51,6 +51,12 @@ func main() {
 	skillHandler := handlers.NewSkillHandler(skillRepo)
 	softSkillRepo := repositories.NewGormSoftSkillRepository(db)
 	softSkillHandler := handlers.NewSoftSkillHandler(softSkillRepo)
+	educationRepo := repositories.NewGormEducationRepository(db)
+	educationHandler := handlers.NewEducationHandler(educationRepo)
+	languageRepo := repositories.NewGormLanguageRepository(db)
+	languageHandler := handlers.NewLanguageHandler(languageRepo)
+	courseRepo := repositories.NewGormCourseRepository(db)
+	courseHandler := handlers.NewCourseHandler(courseRepo, cfg.StorageURL)
 
 	r := chi.NewRouter()
 
@@ -76,6 +82,9 @@ func main() {
         r.Get("/experiences", experienceHandler.GetAll)
         r.Get("/profile", profileHandler.GetProfile)
         r.Get("/soft-skills", softSkillHandler.GetAll)
+        r.Get("/education", educationHandler.GetAll)
+        r.Get("/languages", languageHandler.GetAll)
+        r.Get("/courses", courseHandler.GetAll)
 
         r.Group(func(r chi.Router) {
             r.Use(middlewares.NewRateLimiter(redisClient, "3-H"))

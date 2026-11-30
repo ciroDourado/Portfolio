@@ -45,6 +45,11 @@ class ManageProfile extends Page
                         ->required(),
                     TextInput::make('headline')
                         ->required(),
+                    TextInput::make('location')
+                        ->maxLength(255),
+                    TextInput::make('email')
+                        ->email()
+                        ->maxLength(255),
                     RichEditor::make('bio')
                         ->columnSpanFull(),
                     FileUpload::make('avatar_url')
@@ -57,7 +62,9 @@ class ManageProfile extends Page
                         ->url(),
                     FileUpload::make('cv_url')
                         ->directory('resumes')
-                        ->visibility('public'),
+                        ->visibility('public')
+                        ->acceptedFileTypes(['application/pdf'])
+                        ->preserveFilenames(),
                 ])
                     ->livewireSubmitHandler('save')
                     ->footer([

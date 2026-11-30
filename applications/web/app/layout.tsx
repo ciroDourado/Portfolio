@@ -5,8 +5,8 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import RouterHashFix from "@/components/layout/RouterHashFix";
 import Toasts from "@/components/layout/Toasts";
-import { getProfile, getProjects } from "@/lib/data";
-import { getHandle, getSiteUrl, getSocialLinks, site } from "@/lib/site";
+import { getProfile, getProjects, getSectionVisibility } from "@/lib/data";
+import { getContactEmail, getHandle, getSiteUrl, getSocialLinks, getVisibleSections, site } from "@/lib/site";
 import { themeScript } from "@/lib/theme";
 
 const geistSans = Geist({
@@ -42,14 +42,16 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [profile, projects] = await Promise.all([getProfile(), getProjects()]);
+  const [profile, projects, visibility] = await Promise.all([getProfile(), getProjects(), getSectionVisibility()]);
   const handle = getHandle(profile);
   const socialLinks = getSocialLinks(profile);
+  const sections = getVisibleSections(visibility);
 
   return (
     <html
       lang="pt-BR"
       data-theme="dark"
+      data-theme-pref="dark"
       data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
@@ -64,12 +66,13 @@ export default async function RootLayout({
         <div aria-hidden className="scroll-progress fixed inset-x-0 top-0 z-[60] h-0.5 bg-accent-text" />
         <Navbar
           handle={handle}
-          email={site.email}
+          email={getContactEmail(profile)}
           socialLinks={socialLinks}
+          sections={sections}
           projects={projects.map((project) => ({ title: project.title, slug: project.slug }))}
         />
         {children}
-        <Footer handle={handle} name={profile?.name ?? site.name} socialLinks={socialLinks} />
+        <Footer handle={handle} name={profile?.name ?? site.name} socialLinks={socialLinks} sections={sections} />
         <Toasts />
         <RouterHashFix />
       </body>

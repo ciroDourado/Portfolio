@@ -6,6 +6,7 @@ import { pad } from '@/lib/format';
 import { Skill, SkillCategory } from '@/types';
 
 interface SkillsSectionProps {
+    index: string;
     categories: SkillCategory[];
 }
 
@@ -46,7 +47,7 @@ function SkillIcon({ skill, large }: { skill: Skill; large: boolean }) {
     return <SmartImage src={skill.icon_url} alt="" className={`size-5 object-contain ${size}`} fallback={monogram} />;
 }
 
-export default function SkillsSection({ categories }: SkillsSectionProps) {
+export default function SkillsSection({ index, categories }: SkillsSectionProps) {
     if (categories.length === 0) return null;
 
     const total = categories.reduce((sum, category) => sum + (category.skills?.length ?? 0), 0);
@@ -54,7 +55,7 @@ export default function SkillsSection({ categories }: SkillsSectionProps) {
     return (
         <section id="stack" className="shell py-20 sm:py-28">
             <SectionHeading
-                index="02"
+                index={index}
                 label="stack"
                 title="Minha tech stack"
                 count={total}
@@ -62,12 +63,12 @@ export default function SkillsSection({ categories }: SkillsSectionProps) {
             />
 
             <SpotlightGroup className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-                {categories.map((category, index) => {
+                {categories.map((category, position) => {
                     const skills = category.skills ?? [];
-                    const span = getSpan(index, categories.length);
+                    const span = getSpan(position, categories.length);
 
                     return (
-                        <Reveal key={category.slug} delay={(index % 3) * 90} className={span.className}>
+                        <Reveal key={category.slug} delay={(position % 3) * 90} className={span.className}>
                             <div className="spot card h-full p-6 sm:p-7">
                                 <div className="flex items-baseline justify-between gap-4">
                                     <h3 className="text-lg font-semibold tracking-[-0.02em] text-fg">{category.name}</h3>

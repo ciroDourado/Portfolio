@@ -72,7 +72,7 @@ interface Scenario {
 const nodes: Record<NodeId, NodeDef> = {
     visitor: { label: 'Visitante', shortLabel: 'Visitante', sub: 'navegador', icon: LuUser, color: 'var(--fg)' },
     admin: { label: 'Administrador', shortLabel: 'Admin', sub: 'navegador', icon: LuUserCog, color: 'var(--fg)' },
-    storage: { label: 'Object Storage', shortLabel: 'Storage', sub: 'oracle oci · s3', icon: LuHardDrive, color: 'var(--amber)' },
+    storage: { label: 'Object Storage', shortLabel: 'Storage', sub: 'magalu cloud · s3', icon: LuHardDrive, color: 'var(--amber)' },
     caddy: { label: 'Caddy', shortLabel: 'Caddy', sub: 'proxy · ssl', icon: SiCaddy, color: '#22b638' },
     web: { label: 'Next.js', shortLabel: 'Next.js', sub: 'front-end · ssr', icon: SiNextdotjs, color: 'var(--fg)' },
     api: { label: 'API Go', shortLabel: 'API Go', sub: 'chi · gorm · rest', icon: SiGo, color: '#00add8' },

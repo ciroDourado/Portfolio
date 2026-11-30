@@ -111,8 +111,8 @@ export default function HeroTerminal({ handle, profile, profileIssue, projects, 
     const end = last ? last.out + 0.7 : 0.9;
 
     return (
-        <div data-scope="dark" className="terminal">
-            <div className="flex h-10 items-center gap-2 border-b border-line bg-surface px-4">
+        <div className="terminal">
+            <div className="flex h-10 items-center gap-2 border-b border-line bg-surface px-4 light:bg-surface-2">
                 <span aria-hidden className="size-3 rounded-full bg-[#ff5f57]" />
                 <span aria-hidden className="size-3 rounded-full bg-[#febc2e]" />
                 <span aria-hidden className="size-3 rounded-full bg-[#28c840]" />

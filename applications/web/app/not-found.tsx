@@ -18,8 +18,8 @@ export default function NotFound() {
             />
 
             <div className="shell py-32">
-                <div data-scope="dark" className="terminal hero-in mx-auto max-w-xl" style={vars({ '--i': 0 })}>
-                    <div className="flex h-10 items-center gap-2 border-b border-line bg-surface px-4">
+                <div className="terminal hero-in mx-auto max-w-xl" style={vars({ '--i': 0 })}>
+                    <div className="flex h-10 items-center gap-2 border-b border-line bg-surface px-4 light:bg-surface-2">
                         <span aria-hidden className="size-3 rounded-full bg-[#ff5f57]" />
                         <span aria-hidden className="size-3 rounded-full bg-[#febc2e]" />
                         <span aria-hidden className="size-3 rounded-full bg-[#28c840]" />

@@ -1,3 +1,4 @@
+import { pad } from '@/lib/format';
 import { Profile } from '@/types';
 
 export const site = {
@@ -12,11 +13,31 @@ export const sections = [
     { id: 'projects', label: 'Projetos' },
     { id: 'stack', label: 'Stack' },
     { id: 'journey', label: 'Jornada' },
+    { id: 'education', label: 'Formação' },
     { id: 'beyond', label: 'Além do código' },
     { id: 'contact', label: 'Contato' },
 ] as const;
 
-export type SectionId = (typeof sections)[number]['id'];
+export type Section = (typeof sections)[number];
+
+export type SectionId = Section['id'];
+
+export type SectionVisibility = Record<SectionId, boolean>;
+
+export function getVisibleSections(visible: SectionVisibility): Section[] {
+    return sections.filter((section) => visible[section.id]);
+}
+
+export function numberSections(visible: SectionVisibility): Record<SectionId, string> {
+    const numbers = {} as Record<SectionId, string>;
+    let count = 0;
+
+    for (const { id } of sections) {
+        numbers[id] = visible[id] ? pad(++count) : '';
+    }
+
+    return numbers;
+}
 
 export interface SocialLink {
     kind: 'github' | 'linkedin' | 'email' | 'cv';
@@ -49,12 +70,16 @@ export function getHandle(profile: Profile | null): string {
     return handle || 'dev';
 }
 
+export function getContactEmail(profile: Profile | null): string {
+    return profile?.email?.trim() || site.email;
+}
+
 export function getSocialLinks(profile: Profile | null): SocialLink[] {
     const links: SocialLink[] = [];
 
     if (profile?.github_url) links.push({ kind: 'github', label: 'GitHub', href: profile.github_url });
     if (profile?.linkedin_url) links.push({ kind: 'linkedin', label: 'LinkedIn', href: profile.linkedin_url });
-    links.push({ kind: 'email', label: 'E-mail', href: `mailto:${site.email}` });
+    links.push({ kind: 'email', label: 'E-mail', href: `mailto:${getContactEmail(profile)}` });
     if (profile?.cv_url) links.push({ kind: 'cv', label: 'Currículo', href: profile.cv_url });
 
     return links;

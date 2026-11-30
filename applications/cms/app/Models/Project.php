@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\DeletesReplacedFiles;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 class Project extends Model
 {
     /** @use HasFactory<\Database\Factories\ProjectFactory> */
-    use HasFactory, HasUuids;
+    use DeletesReplacedFiles, HasFactory, HasUuids;
 
     protected $fillable = [
         'title',
@@ -39,5 +40,10 @@ class Project extends Model
     public function uniqueIds(): array
     {
         return ['uuid'];
+    }
+
+    protected function fileAttributes(): array
+    {
+        return ['thumbnail_url'];
     }
 }

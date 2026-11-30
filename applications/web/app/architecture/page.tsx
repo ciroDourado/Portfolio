@@ -1,6 +1,6 @@
 import type { IconType } from 'react-icons';
 import { FaGithub } from 'react-icons/fa';
-import { LuArrowUpRight, LuBoxes, LuDatabase, LuLayers, LuServer, LuWorkflow } from 'react-icons/lu';
+import { LuArrowUpRight, LuBoxes, LuCloud, LuDatabase, LuLayers, LuServer, LuWorkflow } from 'react-icons/lu';
 import {
     SiCaddy,
     SiDocker,
@@ -8,7 +8,6 @@ import {
     SiGo,
     SiLaravel,
     SiNextdotjs,
-    SiOracle,
     SiPostgresql,
     SiRedis,
     SiTailwindcss,
@@ -72,7 +71,7 @@ const stack: StackGroup[] = [
         icon: LuBoxes,
         items: [
             { name: 'Docker', desc: 'Containerization', icon: SiDocker, color: '#2496ed' },
-            { name: 'Oracle OCI', desc: 'Object Storage (S3)', icon: SiOracle, color: '#f80000' },
+            { name: 'Magalu Cloud', desc: 'VM & Object Storage (S3)', icon: LuCloud, color: 'var(--cyan)' },
             { name: 'Caddy', desc: 'Reverse Proxy & SSL', icon: SiCaddy, color: '#22b638' },
             { name: 'GitHub Actions', desc: 'CI/CD Pipeline', icon: SiGithubactions, color: '#4a8fe0' },
         ],
@@ -87,6 +86,9 @@ const endpoints: { method: 'GET' | 'POST'; path: string; note?: string }[] = [
     { method: 'GET', path: '/v1/skills' },
     { method: 'GET', path: '/v1/experiences' },
     { method: 'GET', path: '/v1/soft-skills' },
+    { method: 'GET', path: '/v1/education' },
+    { method: 'GET', path: '/v1/languages' },
+    { method: 'GET', path: '/v1/courses' },
     { method: 'POST', path: '/v1/contact', note: 'rate limit 3/h' },
 ];
 
@@ -180,8 +182,8 @@ export default function ArchitecturePage() {
                     </Reveal>
 
                     <Reveal delay={180}>
-                        <div data-scope="dark" className="terminal h-full">
-                            <div className="flex h-10 items-center gap-2 border-b border-line bg-surface px-4">
+                        <div className="terminal h-full">
+                            <div className="flex h-10 items-center gap-2 border-b border-line bg-surface px-4 light:bg-surface-2">
                                 <span aria-hidden className="size-3 rounded-full bg-[#ff5f57]" />
                                 <span aria-hidden className="size-3 rounded-full bg-[#febc2e]" />
                                 <span aria-hidden className="size-3 rounded-full bg-[#28c840]" />

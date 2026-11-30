@@ -13,7 +13,7 @@ A arquitetura foi desenhada para ser resiliente e eficiente:
 -   **CMS & Admin**: Utiliza **Laravel 12** com **Filament PHP 5** para um painel administrativo robusto e produtivo.
 -   **Mensageria & Background Jobs**: Processamento assíncrono utilizando **Redis** e **Go Workers** (Asynq) para tarefas como envio de notificações (Discord/Telegram) e processamento de formulários.
 -   **Banco de Dados**: **PostgreSQL 16** como storage principal para todos os dados relacionais.
--   **Infraestrutura**: Todo o ambiente é conteinerizado com **Docker** e orquestrado via **Docker Compose**, utilizando **Caddy** como proxy reverso.
+-   **Infraestrutura**: Todo o ambiente é conteinerizado com **Docker** e orquestrado via **Docker Compose**, utilizando **Caddy** como proxy reverso. Em produção, roda em uma VM da **Magalu Cloud**, com os arquivos de mídia no Object Storage.
 
 ![Diagrama de Arquitetura](./applications/web/public/architecture-diagram.svg)
 
@@ -40,7 +40,8 @@ A arquitetura foi desenhada para ser resiliente e eficiente:
 - **Containerização:** Docker & Docker Compose
 - **Proxy/SSL:** Caddy
 - **CI/CD:** GitHub Actions
-- **Storage:** Oracle OCI (S3 Compatible)
+- **Hospedagem:** Magalu Cloud (VM)
+- **Storage:** Magalu Cloud Object Storage (S3 Compatible)
 
 ## 🚀 Como Executar
 

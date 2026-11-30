@@ -6,16 +6,15 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { LuCommand, LuMenu, LuSearch } from 'react-icons/lu';
 import CommandPalette, { PaletteProject } from '@/components/layout/CommandPalette';
 import ThemeToggle from '@/components/layout/ThemeToggle';
-import { sections, SocialLink } from '@/lib/site';
+import { Section, SocialLink } from '@/lib/site';
 
 interface NavbarProps {
     handle: string;
     email: string;
     socialLinks: SocialLink[];
+    sections: Section[];
     projects: PaletteProject[];
 }
-
-const navSections = sections.filter((section) => section.id !== 'beyond');
 
 const subscribeScroll = (callback: () => void) => {
     window.addEventListener('scroll', callback, { passive: true });
@@ -29,7 +28,7 @@ const subscribeNothing = () => () => {};
 const getIsMac = () => /mac|iphone|ipad/i.test(navigator.userAgent);
 const getServerIsMac = () => false;
 
-export default function Navbar({ handle, email, socialLinks, projects }: NavbarProps) {
+export default function Navbar({ handle, email, socialLinks, sections, projects }: NavbarProps) {
     const pathname = usePathname();
     const isHome = pathname === '/';
     const scrolled = useSyncExternalStore(subscribeScroll, getScrolled, getServerScrolled);
@@ -76,8 +75,9 @@ export default function Navbar({ handle, email, socialLinks, projects }: NavbarP
         }
 
         return () => observer.disconnect();
-    }, [isHome]);
+    }, [isHome, sections]);
 
+    const navSections = sections.filter((section) => section.id !== 'beyond');
     const activeSection = isHome ? visibleSection : pathname.startsWith('/projects') ? 'projects' : null;
     const isArchitecture = pathname.startsWith('/architecture');
 
@@ -174,6 +174,7 @@ export default function Navbar({ handle, email, socialLinks, projects }: NavbarP
                 onClose={closePalette}
                 projects={projects}
                 socialLinks={socialLinks}
+                sections={sections}
                 email={email}
             />
         </>

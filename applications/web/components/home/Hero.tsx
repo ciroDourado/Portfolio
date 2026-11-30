@@ -1,4 +1,4 @@
-import { LuArrowDown, LuDownload } from 'react-icons/lu';
+import { LuArrowDown, LuDownload, LuMapPin } from 'react-icons/lu';
 import HeroBackdrop from '@/components/home/HeroBackdrop';
 import HeroTerminal from '@/components/home/HeroTerminal';
 import SmartImage from '@/components/ui/SmartImage';
@@ -96,7 +96,7 @@ export default function Hero({ handle, profile, profileIssue, projects, categori
                         </a>
                     </div>
 
-                    <ul className="hero-in mt-8 flex items-center gap-2" style={vars({ '--i': 5 })}>
+                    <ul className="hero-in mt-8 flex flex-wrap items-center gap-2" style={vars({ '--i': 5 })}>
                         {iconLinks.map((link) => (
                             <li key={link.kind}>
                                 <a
@@ -111,6 +111,12 @@ export default function Hero({ handle, profile, profileIssue, projects, categori
                                 </a>
                             </li>
                         ))}
+                        {profile?.location && (
+                            <li className="ml-2 flex items-center gap-1.5 font-mono text-xs text-subtle">
+                                <LuMapPin className="size-3.5" aria-hidden />
+                                {profile.location}
+                            </li>
+                        )}
                     </ul>
                 </div>
 

@@ -5,6 +5,7 @@ import SpotlightGroup from '@/components/ui/SpotlightGroup';
 import { Project } from '@/types';
 
 interface ProjectsSectionProps {
+    index: string;
     projects: Project[];
 }
 
@@ -20,13 +21,13 @@ function getVariants(total: number): ProjectCardVariant[] {
     return Array.from({ length: total }, (_, index) => head[index] ?? 'third');
 }
 
-export default function ProjectsSection({ projects }: ProjectsSectionProps) {
+export default function ProjectsSection({ index, projects }: ProjectsSectionProps) {
     const variants = getVariants(projects.length);
 
     return (
         <section id="projects" className="shell py-20 sm:py-28">
             <SectionHeading
-                index="01"
+                index={index}
                 label="projetos"
                 title="Meus projetos"
                 count={projects.length}
@@ -35,9 +36,9 @@ export default function ProjectsSection({ projects }: ProjectsSectionProps) {
 
             {projects.length > 0 ? (
                 <SpotlightGroup className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-6">
-                    {projects.map((project, index) => (
-                        <Reveal key={project.id} delay={(index % 3) * 90} className={SPAN[variants[index]]}>
-                            <ProjectCard project={project} variant={variants[index]} priority={index === 0} />
+                    {projects.map((project, position) => (
+                        <Reveal key={project.id} delay={(position % 3) * 90} className={SPAN[variants[position]]}>
+                            <ProjectCard project={project} variant={variants[position]} priority={position === 0} />
                         </Reveal>
                     ))}
                 </SpotlightGroup>

@@ -2,12 +2,16 @@
 
 namespace Database\Seeders;
 
+use App\Enums\LanguageLevel;
 use App\Models\Category;
+use App\Models\Education;
 use App\Models\Experience;
+use App\Models\Language;
 use App\Models\Profile;
 use App\Models\Project;
 use App\Models\Skill;
 use App\Models\SoftSkill;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -15,21 +19,165 @@ class ContentSeeder extends Seeder
 {
     private const ICONS = 'https://cdn.jsdelivr.net/gh/devicons/devicon@v2.18.0/icons';
 
+    private const LOCATION = 'São Luís, MA';
+
+    private const PREVIOUS_PORTFOLIO = [
+        'summary' => 'API em Go, worker de notificações em Asynq sobre Redis, CMS em Laravel 12 e frontend em Next.js, com PostgreSQL e Docker Compose.',
+        'bullets' => [
+            'API em Go (chi, GORM) que serve os dados consumidos pelo frontend, com rate limiting em Redis.',
+            'Worker em Asynq sobre Redis, com retentativas, para as notificações do formulário de contato (Discord e Telegram).',
+            'CMS em Laravel 12 com Filament 5 para o painel administrativo.',
+            'Frontend em Next.js com renderização no servidor.',
+            'PostgreSQL, Docker Compose, Caddy como proxy reverso e deploy por GitHub Actions.',
+        ],
+        'skills' => ['go', 'chi', 'gorm', 'asynq', 'redis', 'laravel', 'nextjs', 'postgresql', 'docker'],
+    ];
+
+    private const PREVIOUS_ENGLISH_SOFT_SKILL = [
+        'title' => 'Inglês profissional',
+        'description' => 'Inglês em nível profissional de trabalho (B2) e espanhol (B1). Na OneBit, atuei em um time remoto 100% em inglês.',
+    ];
+
     private array $summary = [];
+
+    private array $revisions = [];
 
     public function run(): void
     {
         DB::transaction(function (): void {
+            $this->reviseSkills();
+            $this->reviseSoftSkills();
             $this->seedProfile();
             $this->seedSkills();
             $this->seedExperiences();
+            $this->seedEducation();
+            $this->seedLanguages();
             $this->seedProjects();
+            $this->revisePortfolio();
             $this->seedSoftSkills();
         });
 
         foreach ($this->summary as $label => $counts) {
             $this->command?->info(sprintf('%s: %d criado(s), %d mantido(s)', $label, $counts['created'], $counts['kept']));
         }
+
+        foreach ($this->revisions as [$label, $applied]) {
+            if ($applied) {
+                $this->command?->info('Revisão aplicada: '.$label);
+
+                continue;
+            }
+
+            $this->command?->warn('Revisão não aplicada, registro alterado no painel: '.$label);
+        }
+    }
+
+    private function reviseSkills(): void
+    {
+        $this->revise(
+            'skill Kubernetes, de nível 5 com destaque para nível 2 sem destaque',
+            Skill::query()->where('slug', 'kubernetes')->first(),
+            ['proficiency_level' => 5, 'is_highlight' => true],
+            ['proficiency_level' => 2, 'is_highlight' => false],
+        );
+
+        $this->revise(
+            'skill Helmfile, de nível 3 para nível 2',
+            Skill::query()->where('slug', 'helmfile')->first(),
+            ['proficiency_level' => 3],
+            ['proficiency_level' => 2],
+        );
+
+        if (Skill::query()->where('slug', 'aws-s3')->doesntExist()) {
+            $this->revise(
+                'skill AWS renomeada para AWS S3',
+                Skill::query()->where('slug', 'aws')->first(),
+                ['name' => 'AWS', 'slug' => 'aws'],
+                ['name' => 'AWS S3', 'slug' => 'aws-s3'],
+            );
+        }
+    }
+
+    private function reviseSoftSkills(): void
+    {
+        $current = collect($this->softSkills())->firstWhere('replaces', self::PREVIOUS_ENGLISH_SOFT_SKILL['title']);
+
+        if (SoftSkill::query()->where('title', $current['title'])->exists()) {
+            return;
+        }
+
+        $this->revise(
+            'soft skill "'.self::PREVIOUS_ENGLISH_SOFT_SKILL['title'].'" reescrita como "'.$current['title'].'"',
+            SoftSkill::query()->where('title', self::PREVIOUS_ENGLISH_SOFT_SKILL['title'])->first(),
+            self::PREVIOUS_ENGLISH_SOFT_SKILL,
+            ['title' => $current['title'], 'description' => $current['description']],
+        );
+    }
+
+    private function revisePortfolio(): void
+    {
+        $project = Project::query()->where('slug', 'portfolio')->first();
+
+        if (! $project) {
+            return;
+        }
+
+        $current = collect($this->projects())->firstWhere('slug', 'portfolio');
+        $previous = self::PREVIOUS_PORTFOLIO;
+
+        $this->revise(
+            'projeto Portfólio, resumo com a Magalu Cloud',
+            $project,
+            ['short_description' => $previous['summary']],
+            ['short_description' => $current['summary']],
+        );
+
+        $this->revise(
+            'projeto Portfólio, texto com a Magalu Cloud',
+            $project,
+            ['content' => $this->projectContent($current['intro'], $previous['bullets'])],
+            ['content' => $this->projectContent($current['intro'], $current['bullets'])],
+        );
+
+        $attached = $project->skills()->pluck('skills.slug')->sort()->values()->all();
+
+        if ($attached === collect($current['skills'])->sort()->values()->all()) {
+            return;
+        }
+
+        $applies = $attached === collect($previous['skills'])->sort()->values()->all();
+
+        if ($applies) {
+            $project->skills()->sync(Skill::query()->whereIn('slug', $current['skills'])->pluck('id'));
+        }
+
+        $this->revisions[] = ['projeto Portfólio, tag Magalu Cloud', $applies];
+    }
+
+    private function revise(string $label, ?Model $record, array $previous, array $current): void
+    {
+        if (! $record || $this->holds($record, $current)) {
+            return;
+        }
+
+        $applies = $this->holds($record, $previous);
+
+        if ($applies) {
+            $record->update($current);
+        }
+
+        $this->revisions[] = [$label, $applies];
+    }
+
+    private function holds(Model $record, array $values): bool
+    {
+        foreach ($values as $attribute => $value) {
+            if ($record->getAttribute($attribute) !== $value) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private function seedProfile(): void
@@ -45,6 +193,7 @@ class ContentSeeder extends Seeder
             Profile::query()->create([
                 'name' => 'Ciro Dourado de Oliveira',
                 'headline' => 'Engenheiro de Software',
+                'location' => self::LOCATION,
                 'bio' => $bio,
                 'github_url' => 'https://github.com/cirodourado',
                 'linkedin_url' => 'https://linkedin.com/in/cirodourado',
@@ -55,13 +204,22 @@ class ContentSeeder extends Seeder
             return;
         }
 
-        $emptyBio = trim(strip_tags((string) $profile->bio)) === '';
+        $updates = [];
 
-        if ($emptyBio) {
-            $profile->update(['bio' => $bio]);
+        if (trim(strip_tags((string) $profile->bio)) === '') {
+            $updates['bio'] = $bio;
         }
 
-        $this->track('Bio do perfil', $emptyBio);
+        if (blank($profile->location)) {
+            $updates['location'] = self::LOCATION;
+        }
+
+        if ($updates !== []) {
+            $profile->update($updates);
+        }
+
+        $this->track('Bio do perfil', isset($updates['bio']));
+        $this->track('Local do perfil', isset($updates['location']));
     }
 
     private function seedSkills(): void
@@ -75,6 +233,12 @@ class ContentSeeder extends Seeder
             $this->track('Categorias', $category->wasRecentlyCreated);
 
             foreach ($data['skills'] as $skill) {
+                if ($skill['replaces'] && Skill::query()->where('slug', $skill['replaces'])->exists()) {
+                    $this->track('Skills', false);
+
+                    continue;
+                }
+
                 $record = Skill::query()->firstOrCreate(
                     ['slug' => $skill['slug']],
                     [
@@ -112,6 +276,35 @@ class ContentSeeder extends Seeder
         }
     }
 
+    private function seedEducation(): void
+    {
+        foreach ($this->education() as $data) {
+            $education = Education::query()->firstOrCreate(
+                ['institution' => $data['institution'], 'course' => $data['course']],
+                [
+                    'description' => $data['description'],
+                    'start_date' => $data['start'],
+                    'end_date' => $data['end'],
+                    'is_current' => $data['current'],
+                ],
+            );
+
+            $this->track('Formação', $education->wasRecentlyCreated);
+        }
+    }
+
+    private function seedLanguages(): void
+    {
+        foreach ($this->languages() as $order => $data) {
+            $language = Language::query()->firstOrCreate(
+                ['name' => $data['name']],
+                ['level' => $data['level'], 'description' => $data['description'], 'order' => $order + 1],
+            );
+
+            $this->track('Idiomas', $language->wasRecentlyCreated);
+        }
+    }
+
     private function seedProjects(): void
     {
         foreach ($this->projects() as $data) {
@@ -120,7 +313,7 @@ class ContentSeeder extends Seeder
                 [
                     'title' => $data['title'],
                     'short_description' => $data['summary'],
-                    'content' => $this->paragraphs([$data['intro']]).$this->bullets($data['bullets']),
+                    'content' => $this->projectContent($data['intro'], $data['bullets']),
                     'repository_url' => $data['repository'],
                     'live_url' => $data['live'],
                     'started_at' => $data['start'],
@@ -140,6 +333,12 @@ class ContentSeeder extends Seeder
     private function seedSoftSkills(): void
     {
         foreach ($this->softSkills() as $order => $data) {
+            if (isset($data['replaces']) && SoftSkill::query()->where('title', $data['replaces'])->exists()) {
+                $this->track('Soft skills', false);
+
+                continue;
+            }
+
             $softSkill = SoftSkill::query()->firstOrCreate(
                 ['title' => $data['title']],
                 ['icon' => $data['icon'], 'description' => $data['description'], 'order' => $order + 1],
@@ -215,11 +414,12 @@ class ContentSeeder extends Seeder
                 'slug' => 'nuvem',
                 'skills' => [
                     $this->skill('Docker', 'docker', 5, true, 'docker/docker-original'),
-                    $this->skill('Kubernetes', 'kubernetes', 5, true, 'kubernetes/kubernetes-original'),
                     $this->skill('Oracle Cloud', 'oracle-cloud', 4),
                     $this->skill('Google Cloud', 'google-cloud', 4, false, 'googlecloud/googlecloud-original'),
-                    $this->skill('AWS', 'aws', 3, false, 'amazonwebservices/amazonwebservices-plain'),
-                    $this->skill('Helmfile', 'helmfile', 3),
+                    $this->skill('Magalu Cloud', 'magalu-cloud', 3),
+                    $this->skill('AWS S3', 'aws-s3', 3, false, 'amazonwebservices/amazonwebservices-plain', 'aws'),
+                    $this->skill('Kubernetes', 'kubernetes', 2, false, 'kubernetes/kubernetes-original'),
+                    $this->skill('Helmfile', 'helmfile', 2),
                 ],
             ],
             [
@@ -382,21 +582,22 @@ class ContentSeeder extends Seeder
             [
                 'title' => 'Portfólio pessoal',
                 'slug' => 'portfolio',
-                'summary' => 'API em Go, worker de notificações em Asynq sobre Redis, CMS em Laravel 12 e frontend em Next.js, com PostgreSQL e Docker Compose.',
+                'summary' => 'API em Go, worker de notificações em Asynq sobre Redis, CMS em Laravel 12 e frontend em Next.js, com PostgreSQL e Docker Compose, em produção na Magalu Cloud.',
                 'intro' => 'O sistema por trás deste site: uma aplicação distribuída com arquitetura de headless CMS, em que o gerenciamento de conteúdo fica separado da entrega dos dados e da interface.',
                 'bullets' => [
                     'API em Go (chi, GORM) que serve os dados consumidos pelo frontend, com rate limiting em Redis.',
                     'Worker em Asynq sobre Redis, com retentativas, para as notificações do formulário de contato (Discord e Telegram).',
                     'CMS em Laravel 12 com Filament 5 para o painel administrativo.',
                     'Frontend em Next.js com renderização no servidor.',
-                    'PostgreSQL, Docker Compose, Caddy como proxy reverso e deploy por GitHub Actions.',
+                    'PostgreSQL, Docker Compose e Caddy como proxy reverso com TLS.',
+                    'Em produção na Magalu Cloud (MGC): VM com os serviços em contêineres, arquivos de mídia no Object Storage (compatível com S3) e deploy por GitHub Actions, que publica as imagens no GHCR e atualiza a VM por SSH.',
                 ],
                 'repository' => 'https://github.com/ciroDourado/Portfolio',
                 'live' => 'https://portfolio.cirodourado.cloud',
                 'start' => '2026-01-01',
                 'end' => '2026-04-01',
                 'featured' => true,
-                'skills' => ['go', 'chi', 'gorm', 'asynq', 'redis', 'laravel', 'nextjs', 'postgresql', 'docker'],
+                'skills' => ['go', 'chi', 'gorm', 'asynq', 'redis', 'laravel', 'nextjs', 'postgresql', 'docker', 'magalu-cloud'],
             ],
             [
                 'title' => 'Meven',
@@ -436,13 +637,45 @@ class ContentSeeder extends Seeder
         ];
     }
 
+    private function education(): array
+    {
+        return [
+            [
+                'institution' => 'Centro Universitário UNDB',
+                'course' => 'Engenharia de Software',
+                'description' => 'Transferência da UEMA, com aproveitamento de créditos.',
+                'start' => '2026-08-01',
+                'end' => '2029-12-01',
+                'current' => true,
+            ],
+            [
+                'institution' => 'Universidade Estadual do Maranhão (UEMA)',
+                'course' => 'Engenharia da Computação',
+                'description' => 'Créditos aproveitados na UNDB.',
+                'start' => '2020-02-01',
+                'end' => '2026-08-01',
+                'current' => false,
+            ],
+        ];
+    }
+
+    private function languages(): array
+    {
+        return [
+            ['name' => 'Português', 'level' => LanguageLevel::Native, 'description' => null],
+            ['name' => 'Inglês', 'level' => LanguageLevel::B2, 'description' => 'Nível profissional de trabalho.'],
+            ['name' => 'Espanhol', 'level' => LanguageLevel::B1, 'description' => null],
+        ];
+    }
+
     private function softSkills(): array
     {
         return [
             [
-                'title' => 'Inglês profissional',
+                'title' => 'Trabalho remoto em inglês',
                 'icon' => 'FaGlobeAmericas',
-                'description' => 'Inglês em nível profissional de trabalho (B2) e espanhol (B1). Na OneBit, atuei em um time remoto 100% em inglês.',
+                'description' => 'Na OneBit, atuei em um time remoto 100% em inglês, no microsserviço de pagamentos de uma plataforma internacional de assinaturas.',
+                'replaces' => self::PREVIOUS_ENGLISH_SOFT_SKILL['title'],
             ],
             [
                 'title' => 'Liderança técnica',
@@ -457,9 +690,14 @@ class ContentSeeder extends Seeder
         ];
     }
 
-    private function skill(string $name, string $slug, int $level, bool $highlight = false, ?string $icon = null): array
+    private function skill(string $name, string $slug, int $level, bool $highlight = false, ?string $icon = null, ?string $replaces = null): array
     {
-        return ['name' => $name, 'slug' => $slug, 'level' => $level, 'highlight' => $highlight, 'icon' => $icon];
+        return ['name' => $name, 'slug' => $slug, 'level' => $level, 'highlight' => $highlight, 'icon' => $icon, 'replaces' => $replaces];
+    }
+
+    private function projectContent(string $intro, array $bullets): string
+    {
+        return $this->paragraphs([$intro]).$this->bullets($bullets);
     }
 
     private function paragraphs(array $lines): string

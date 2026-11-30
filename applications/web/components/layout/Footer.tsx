@@ -1,15 +1,16 @@
 import Link from 'next/link';
 import { LuArrowUpRight } from 'react-icons/lu';
 import SocialIcon from '@/components/ui/SocialIcon';
-import { sections, site, SocialLink } from '@/lib/site';
+import { Section, site, SocialLink } from '@/lib/site';
 
 interface FooterProps {
     handle: string;
     name: string;
     socialLinks: SocialLink[];
+    sections: Section[];
 }
 
-export default function Footer({ handle, name, socialLinks }: FooterProps) {
+export default function Footer({ handle, name, socialLinks, sections }: FooterProps) {
     const year = new Date().getFullYear();
 
     return (

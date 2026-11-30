@@ -4,16 +4,17 @@ import { formatDuration, formatPeriod, hasContent, shortHash } from '@/lib/forma
 import { Experience } from '@/types';
 
 interface ExperienceSectionProps {
+    index: string;
     experiences: Experience[];
 }
 
-export default function ExperienceSection({ experiences }: ExperienceSectionProps) {
+export default function ExperienceSection({ index, experiences }: ExperienceSectionProps) {
     if (experiences.length === 0) return null;
 
     return (
         <section id="journey" className="shell py-20 sm:py-28">
             <SectionHeading
-                index="03"
+                index={index}
                 label="jornada"
                 title="Minha jornada"
                 count={experiences.length}
@@ -27,15 +28,15 @@ export default function ExperienceSection({ experiences }: ExperienceSectionProp
             <ol className="relative">
                 <span aria-hidden className="absolute top-2 bottom-2 left-[7px] w-px bg-line-strong" />
 
-                {experiences.map((experience, index) => {
+                {experiences.map((experience, position) => {
                     const current = experience.is_current || !experience.end_date;
                     const period = formatPeriod(experience.start_date, experience.end_date, current);
                     const duration = formatDuration(experience.start_date, current ? null : experience.end_date);
                     const results = experience.results ?? [];
 
                     return (
-                        <Reveal as="li" key={experience.id} className={`relative pl-10 sm:pl-14 ${index < experiences.length - 1 ? 'pb-14' : ''}`}>
-                            {index === 0 && (
+                        <Reveal as="li" key={experience.id} className={`relative pl-10 sm:pl-14 ${position < experiences.length - 1 ? 'pb-14' : ''}`}>
+                            {position === 0 && (
                                 <span
                                     aria-hidden
                                     className="rail-draw absolute top-2 bottom-0 left-[7px] w-px bg-linear-to-b from-accent-text to-transparent"

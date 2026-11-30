@@ -17,11 +17,11 @@ import {
     LuMail,
     LuNetwork,
     LuSearch,
-    LuSunMoon,
 } from 'react-icons/lu';
-import { toggleTheme } from '@/components/layout/ThemeToggle';
+import { selectTheme, themeOptions } from '@/components/layout/ThemeToggle';
 import { needsDocumentNavigation } from '@/lib/navigation';
-import { sections, SocialLink } from '@/lib/site';
+import { Section, SocialLink } from '@/lib/site';
+import type { ThemePreference } from '@/lib/theme';
 
 export interface PaletteProject {
     title: string;
@@ -44,6 +44,7 @@ interface CommandPaletteProps {
     onClose: () => void;
     projects: PaletteProject[];
     socialLinks: SocialLink[];
+    sections: Section[];
     email: string;
 }
 
@@ -54,13 +55,19 @@ const socialIcons: Record<SocialLink['kind'], IconType> = {
     cv: LuFileText,
 };
 
+const themeLabels: Record<ThemePreference, string> = {
+    light: 'Tema claro',
+    dark: 'Tema escuro',
+    system: 'Tema do sistema',
+};
+
 const normalize = (value: string) =>
     value
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .toLowerCase();
 
-export default function CommandPalette({ open, focusSearch, onClose, projects, socialLinks, email }: CommandPaletteProps) {
+export default function CommandPalette({ open, focusSearch, onClose, projects, socialLinks, sections, email }: CommandPaletteProps) {
     const dialogRef = useRef<HTMLDialogElement>(null);
 
     useEffect(() => {
@@ -87,6 +94,7 @@ export default function CommandPalette({ open, focusSearch, onClose, projects, s
                     onClose={onClose}
                     projects={projects}
                     socialLinks={socialLinks}
+                    sections={sections}
                     email={email}
                 />
             )}
@@ -94,7 +102,7 @@ export default function CommandPalette({ open, focusSearch, onClose, projects, s
     );
 }
 
-function PaletteContent({ focusSearch, onClose, projects, socialLinks, email }: Omit<CommandPaletteProps, 'open'>) {
+function PaletteContent({ focusSearch, onClose, projects, socialLinks, sections, email }: Omit<CommandPaletteProps, 'open'>) {
     const router = useRouter();
     const [query, setQuery] = useState('');
     const [activeIndex, setActiveIndex] = useState(0);
@@ -167,21 +175,21 @@ function PaletteContent({ focusSearch, onClose, projects, socialLinks, email }: 
                         .catch(() => toast.error('Não foi possível copiar.'));
                 },
             },
-            {
-                id: 'toggle-theme',
+            ...themeOptions.map((option) => ({
+                id: `theme-${option.value}`,
                 group: 'Ações',
-                label: 'Alternar tema claro/escuro',
-                keywords: 'dark light tema modo',
-                icon: LuSunMoon,
+                label: themeLabels[option.value],
+                keywords: 'dark light system tema modo aparência automático',
+                icon: option.icon,
                 run: () => {
                     onClose();
-                    toggleTheme();
+                    selectTheme(option.value);
                 },
-            },
+            })),
         ];
 
         return list;
-    }, [email, onClose, projects, router, socialLinks]);
+    }, [email, onClose, projects, router, sections, socialLinks]);
 
     const filtered = useMemo(() => {
         const term = normalize(query.trim());

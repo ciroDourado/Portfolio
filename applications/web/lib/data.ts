@@ -1,6 +1,7 @@
 import { cache } from 'react';
 import { ApiError, fetchAPI } from '@/lib/api';
-import { Experience, Profile, Project, SkillCategory, SoftSkill } from '@/types';
+import type { SectionVisibility } from '@/lib/site';
+import { Course, Education, Experience, Language, Profile, Project, SkillCategory, SoftSkill } from '@/types';
 
 export type ProfileIssue = { kind: 'missing' } | { kind: 'error'; status: number } | { kind: 'offline' };
 
@@ -63,3 +64,29 @@ export const getSkillCategories = cache(async () => {
 });
 
 export const getSoftSkills = cache(() => load<SoftSkill[]>('/soft-skills', [], 'soft skills'));
+
+export const getEducation = cache(() => load<Education[]>('/education', [], 'formação'));
+
+export const getLanguages = cache(() => load<Language[]>('/languages', [], 'idiomas'));
+
+export const getCourses = cache(() => load<Course[]>('/courses', [], 'cursos'));
+
+export const getSectionVisibility = cache(async (): Promise<SectionVisibility> => {
+    const [categories, experiences, softSkills, education, languages, courses] = await Promise.all([
+        getSkillCategories(),
+        getExperiences(),
+        getSoftSkills(),
+        getEducation(),
+        getLanguages(),
+        getCourses(),
+    ]);
+
+    return {
+        projects: true,
+        stack: categories.length > 0,
+        journey: experiences.length > 0,
+        education: education.length + languages.length + courses.length > 0,
+        beyond: softSkills.length > 0,
+        contact: true,
+    };
+});

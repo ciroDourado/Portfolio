@@ -4,6 +4,9 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 @custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+@custom-variant pref-light (&:where([data-theme-pref="light"] *));
+@custom-variant pref-dark (&:where([data-theme-pref="dark"] *));
+@custom-variant pref-system (&:where([data-theme-pref="system"] *));
 
 @theme inline {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -39,8 +42,7 @@
 }
 
 :root,
-[data-theme="dark"],
-[data-scope="dark"] {
+[data-theme="dark"] {
   color-scheme: dark;
   --bg: #07080a;
   --surface: #0c0e11;
@@ -84,10 +86,6 @@
   --shadow-card: 0 1px 2px 0 rgb(14 18 8 / 0.04), 0 22px 44px -30px rgb(14 18 8 / 0.28);
 }
 
-[data-theme="light"] [data-scope="dark"] {
-  --shadow-card: 0 30px 60px -30px rgb(14 18 8 / 0.55);
-}
-
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -110,10 +108,6 @@
   :focus-visible {
     outline: 2px solid var(--accent-text);
     outline-offset: 3px;
-  }
-
-  [data-scope="dark"] {
-    color: var(--fg);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -371,6 +365,14 @@
       0 0 0 1px rgb(0 0 0 / 0.4),
       0 40px 80px -30px rgb(0 0 0 / 0.75),
       0 0 120px -40px color-mix(in oklab, var(--accent) 45%, transparent);
+  }
+
+  [data-theme="light"] .terminal {
+    background: var(--surface);
+    box-shadow:
+      0 0 0 1px rgb(14 18 8 / 0.03),
+      0 36px 70px -34px rgb(14 18 8 / 0.38),
+      0 0 110px -40px color-mix(in oklab, var(--accent) 70%, transparent);
   }
 
   .term-line {

@@ -2,13 +2,15 @@ import { LuArrowUpRight } from 'react-icons/lu';
 import ContactForm from '@/components/home/ContactForm';
 import Reveal from '@/components/ui/Reveal';
 import SocialIcon from '@/components/ui/SocialIcon';
-import { site, SocialLink } from '@/lib/site';
+import { SocialLink } from '@/lib/site';
 
 interface ContactSectionProps {
+    index: string;
+    email: string;
     socialLinks: SocialLink[];
 }
 
-export default function ContactSection({ socialLinks }: ContactSectionProps) {
+export default function ContactSection({ index, email, socialLinks }: ContactSectionProps) {
     const links = socialLinks.filter((link) => link.kind !== 'email');
 
     return (
@@ -22,7 +24,7 @@ export default function ContactSection({ socialLinks }: ContactSectionProps) {
             <div className="shell grid items-start gap-14 py-24 sm:py-32 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
                 <Reveal>
                     <p className="eyebrow">
-                        <span className="text-accent-text">05</span>
+                        <span className="text-accent-text">{index}</span>
                         <span aria-hidden className="h-px w-8 bg-line-strong" />
                         contato
                     </p>
@@ -35,7 +37,7 @@ export default function ContactSection({ socialLinks }: ContactSectionProps) {
                     </p>
 
                     <a
-                        href={`mailto:${site.email}`}
+                        href={`mailto:${email}`}
                         className="group mt-10 flex max-w-md items-center gap-4 rounded-2xl border border-line bg-surface p-4 transition-colors duration-200 hover:border-accent-text/50"
                     >
                         <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-accent-text/10 text-accent-text">
@@ -43,7 +45,7 @@ export default function ContactSection({ socialLinks }: ContactSectionProps) {
                         </span>
                         <span className="min-w-0 flex-1">
                             <span className="block font-mono text-[11px] tracking-[0.14em] text-subtle uppercase">Email</span>
-                            <span className="block truncate font-medium text-fg">{site.email}</span>
+                            <span className="block truncate font-medium text-fg">{email}</span>
                         </span>
                         <LuArrowUpRight
                             className="size-5 shrink-0 text-subtle transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent-text"
@@ -71,7 +73,7 @@ export default function ContactSection({ socialLinks }: ContactSectionProps) {
                 </Reveal>
 
                 <Reveal delay={120}>
-                    <ContactForm email={site.email} />
+                    <ContactForm email={email} />
                 </Reveal>
             </div>
         </section>

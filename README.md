@@ -8,14 +8,14 @@ O projeto utiliza uma arquitetura de **Headless CMS**, onde o gerenciamento de c
 
 A arquitetura foi desenhada para ser resiliente e eficiente:
 
--   **Frontend**: Desenvolvido em **Next.js 15+** (App Router), focado em SEO e performance com SSR (Server Side Rendering).
+-   **Frontend**: Desenvolvido em **Next.js 16** (App Router), focado em SEO e performance com SSR (Server Side Rendering).
 -   **Core Backend (API)**: Uma API de alta performance escrita em **Go (Golang)** que serve os dados consumidos pelo frontend.
 -   **CMS & Admin**: Utiliza **Laravel 12** com **Filament PHP 5** para um painel administrativo robusto e produtivo.
 -   **Mensageria & Background Jobs**: Processamento assíncrono utilizando **Redis** e **Go Workers** (Asynq) para tarefas como envio de notificações (Discord/Telegram) e processamento de formulários.
 -   **Banco de Dados**: **PostgreSQL 16** como storage principal para todos os dados relacionais.
 -   **Infraestrutura**: Todo o ambiente é conteinerizado com **Docker** e orquestrado via **Docker Compose**, utilizando **Caddy** como proxy reverso. Em produção, roda em uma VM da **Magalu Cloud**, com os arquivos de mídia no Object Storage.
 
-![Diagrama de Arquitetura](./applications/web/public/architecture-diagram.svg)
+![Diagrama de Arquitetura](./applications/web/public/architecture-diagram.png)
 
 ## 🛠️ Tech Stack
 
@@ -25,7 +25,7 @@ A arquitetura foi desenhada para ser resiliente e eficiente:
 - **Linguagem:** TypeScript
 
 ### Backend (API & Worker)
-- **Linguagem:** Go 1.24
+- **Linguagem:** Go 1.25
 - **Router:** Chi Router
 - **ORM:** GORM
 - **Task Queue:** Asynq (Redis based)

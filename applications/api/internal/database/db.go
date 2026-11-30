@@ -7,9 +7,9 @@ import (
 
 func NewConnection(dsn string) (*gorm.DB, error) {
 	db, err := gorm.Open(
-	    postgres.Open(dsn),
-	    &gorm.Config{},
-    )
+		postgres.Open(dsn),
+		&gorm.Config{},
+	)
 	if err != nil {
 		return nil, err
 	}

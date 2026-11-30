@@ -86,7 +86,7 @@ class ManageProfile extends Page
         $record = $this->getRecord();
 
         if (! $record) {
-            $record = new Profile();
+            $record = new Profile;
         }
 
         $record->fill($data);

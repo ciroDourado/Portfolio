@@ -8,7 +8,7 @@ import (
 )
 
 type ApiConfig struct {
-    AllowedOrigins []string `env:"ALLOWED_ORIGINS" envSeparator:","`
+	AllowedOrigins []string `env:"ALLOWED_ORIGINS" envSeparator:","`
 	AppPort        int      `env:"APP_PORT" envDefault:"8080"`
 	DBHost         string   `env:"DB_HOST,required"`
 	DBUser         string   `env:"DB_USER,required"`

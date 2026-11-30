@@ -23,7 +23,7 @@ class Project extends Model
         'thumbnail_url',
         'started_at',
         'finished_at',
-        'is_featured'
+        'is_featured',
     ];
 
     protected $casts = [

@@ -1,8 +1,8 @@
 package repositories
 
 import (
-	"gorm.io/gorm"
 	"github.com/cirodourado/portfolio/applications/api/internal/models"
+	"gorm.io/gorm"
 )
 
 type ProjectRepository interface {

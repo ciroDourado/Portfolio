@@ -25,7 +25,7 @@ class ProjectFactory extends Factory
             'title' => trim($title, '.'),
             'slug' => Str::slug($title),
             'short_description' => fake()->text(100),
-            'content' => "# Sobre o Projeto\n\n" . fake()->paragraphs(3, true),
+            'content' => "# Sobre o Projeto\n\n".fake()->paragraphs(3, true),
             'repository_url' => null,
             'live_url' => fake()->url(),
             'thumbnail_url' => null,

@@ -7,11 +7,11 @@ import (
 )
 
 type WorkerConfig struct {
-	DBHost     string   `env:"DB_HOST,required"`
-	DBUser     string   `env:"DB_USER,required"`
-	DBPassword string   `env:"DB_PASSWORD,required"`
-	DBName     string   `env:"DB_NAME,required"`
-	DBPort     int      `env:"DB_PORT" envDefault:"5432"`
+	DBHost     string `env:"DB_HOST,required"`
+	DBUser     string `env:"DB_USER,required"`
+	DBPassword string `env:"DB_PASSWORD,required"`
+	DBName     string `env:"DB_NAME,required"`
+	DBPort     int    `env:"DB_PORT" envDefault:"5432"`
 	RedisHost  string `env:"REDIS_HOST,required"`
 	RedisPort  int    `env:"REDIS_PORT" envDefault:"6379"`
 }

@@ -23,14 +23,14 @@ class GitHubController extends Controller
             ->where('email', $githubUser->getEmail())
             ->first();
 
-        if (!$user) {
+        if (! $user) {
             return redirect(Filament::getPanel('admin')->getLoginUrl())
                 ->withErrors([
                     'email' => 'Nenhum usuário cadastrado com esta conta do GitHub.',
                 ]);
         }
 
-        if (!$user->github_id) {
+        if (! $user->github_id) {
             $user->update([
                 'github_id' => $githubUser->getId(),
             ]);

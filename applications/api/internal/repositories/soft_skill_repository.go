@@ -1,12 +1,12 @@
 package repositories
 
 import (
-	"gorm.io/gorm"
 	"github.com/cirodourado/portfolio/applications/api/internal/models"
+	"gorm.io/gorm"
 )
 
 type SoftSkillRepository interface {
-    GetAll() ([]models.SoftSkill, error)
+	GetAll() ([]models.SoftSkill, error)
 }
 
 type GormSoftSkillRepository struct {
@@ -14,7 +14,7 @@ type GormSoftSkillRepository struct {
 }
 
 func NewGormSoftSkillRepository(db *gorm.DB) *GormSoftSkillRepository {
-    return &GormSoftSkillRepository{db: db}
+	return &GormSoftSkillRepository{db: db}
 }
 
 func (gssr *GormSoftSkillRepository) GetAll() ([]models.SoftSkill, error) {

@@ -4,10 +4,10 @@ import (
 	"log"
 	"net/http"
 
+	libredis "github.com/redis/go-redis/v9"
 	"github.com/ulule/limiter/v3"
 	"github.com/ulule/limiter/v3/drivers/middleware/stdlib"
 	"github.com/ulule/limiter/v3/drivers/store/redis"
-	libredis "github.com/redis/go-redis/v9"
 )
 
 func NewRateLimiter(client *libredis.Client, formattedRate string) func(http.Handler) http.Handler {

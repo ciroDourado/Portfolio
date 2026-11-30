@@ -9,8 +9,8 @@ import (
 )
 
 type ProfileHandler struct {
-    profileRepository repositories.ProfileRepository
-    storageURL        *url.URL
+	profileRepository repositories.ProfileRepository
+	storageURL        *url.URL
 }
 
 func NewProfileHandler(profileRepository repositories.ProfileRepository, storageURL *url.URL) *ProfileHandler {
@@ -25,14 +25,14 @@ func (ph *ProfileHandler) GetProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-    if profile.AvatarURL != nil {
-	    avatarURL := ph.storageURL.JoinPath(*profile.AvatarURL).String()
-	    profile.AvatarURL = &avatarURL
-    }
-    if profile.CVURL != nil {
-	    CVURL := ph.storageURL.JoinPath(*profile.CVURL).String()
-	    profile.CVURL = &CVURL
-    }
+	if profile.AvatarURL != nil {
+		avatarURL := ph.storageURL.JoinPath(*profile.AvatarURL).String()
+		profile.AvatarURL = &avatarURL
+	}
+	if profile.CVURL != nil {
+		CVURL := ph.storageURL.JoinPath(*profile.CVURL).String()
+		profile.CVURL = &CVURL
+	}
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(profile)

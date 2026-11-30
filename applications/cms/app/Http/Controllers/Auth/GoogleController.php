@@ -23,14 +23,14 @@ class GoogleController extends Controller
             ->where('email', $googleUser->getEmail())
             ->first();
 
-        if (!$user) {
+        if (! $user) {
             return redirect(Filament::getPanel('admin')->getLoginUrl())
                 ->withErrors([
                     'email' => 'Nenhum usuário cadastrado com este e-mail do Google.',
                 ]);
         }
 
-        if (!$user->google_id) {
+        if (! $user->google_id) {
             $user->update([
                 'google_id' => $googleUser->getId(),
             ]);

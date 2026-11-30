@@ -1,7 +1,7 @@
 package main
 
 import (
-    "fmt"
+	"fmt"
 	"log"
 	"net/http"
 
@@ -19,7 +19,7 @@ import (
 )
 
 func main() {
-    cfg, err := config.LoadApiConfig()
+	cfg, err := config.LoadApiConfig()
 	if err != nil {
 		log.Fatalf("Erro ao carregar configurações: %v", err)
 	}
@@ -29,20 +29,20 @@ func main() {
 		log.Fatalf("Erro ao conectar no banco: %v", err)
 	}
 
-    redisClient := redis.NewClient(&redis.Options{
-        Addr: cfg.GetRedisURL(),
-    })
+	redisClient := redis.NewClient(&redis.Options{
+		Addr: cfg.GetRedisURL(),
+	})
 
-    asynqClient := asynq.NewClient(
-        asynq.RedisClientOpt{
-            Addr: cfg.GetRedisURL(),
-        },
-    )
-    defer asynqClient.Close()
+	asynqClient := asynq.NewClient(
+		asynq.RedisClientOpt{
+			Addr: cfg.GetRedisURL(),
+		},
+	)
+	defer asynqClient.Close()
 
-    projectRepo := repositories.NewGormProjectRepository(db)
-    projectHandler := handlers.NewProjectHandler(projectRepo, cfg.StorageURL)
-    experienceRepo := repositories.NewGormExperienceRepository(db)
+	projectRepo := repositories.NewGormProjectRepository(db)
+	projectHandler := handlers.NewProjectHandler(projectRepo, cfg.StorageURL)
+	experienceRepo := repositories.NewGormExperienceRepository(db)
 	experienceHandler := handlers.NewExperienceHandler(experienceRepo)
 	profileRepo := repositories.NewGormProfileRepository(db)
 	profileHandler := handlers.NewProfileHandler(profileRepo, cfg.StorageURL)
@@ -63,36 +63,36 @@ func main() {
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
 	r.Use(func(next http.Handler) http.Handler {
-        return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-            w.Header().Set("Access-Control-Allow-Origin", "*")
-            next.ServeHTTP(w, r)
-        })
-    })
-    r.Use(cors.Handler(cors.Options{
-        AllowedOrigins:   cfg.AllowedOrigins,
-        AllowedMethods:   []string{"GET", "POST", "OPTIONS"},
-        AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type"},
-        AllowCredentials: true,
-    }))
-    r.Get("/health", handlers.HealthCheck)
-    r.Route("/v1", func(r chi.Router) {
-        r.Get("/projects", projectHandler.GetAll)
-        r.Get("/projects/{slug}", projectHandler.GetBySlug)
-        r.Get("/skills", skillHandler.GetAll)
-        r.Get("/experiences", experienceHandler.GetAll)
-        r.Get("/profile", profileHandler.GetProfile)
-        r.Get("/soft-skills", softSkillHandler.GetAll)
-        r.Get("/education", educationHandler.GetAll)
-        r.Get("/languages", languageHandler.GetAll)
-        r.Get("/courses", courseHandler.GetAll)
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Access-Control-Allow-Origin", "*")
+			next.ServeHTTP(w, r)
+		})
+	})
+	r.Use(cors.Handler(cors.Options{
+		AllowedOrigins:   cfg.AllowedOrigins,
+		AllowedMethods:   []string{"GET", "POST", "OPTIONS"},
+		AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type"},
+		AllowCredentials: true,
+	}))
+	r.Get("/health", handlers.HealthCheck)
+	r.Route("/v1", func(r chi.Router) {
+		r.Get("/projects", projectHandler.GetAll)
+		r.Get("/projects/{slug}", projectHandler.GetBySlug)
+		r.Get("/skills", skillHandler.GetAll)
+		r.Get("/experiences", experienceHandler.GetAll)
+		r.Get("/profile", profileHandler.GetProfile)
+		r.Get("/soft-skills", softSkillHandler.GetAll)
+		r.Get("/education", educationHandler.GetAll)
+		r.Get("/languages", languageHandler.GetAll)
+		r.Get("/courses", courseHandler.GetAll)
 
-        r.Group(func(r chi.Router) {
-            r.Use(middlewares.NewRateLimiter(redisClient, "3-H"))
-            r.Post("/contact", contactHandler.HandleSubmit)
-        })
-    })
+		r.Group(func(r chi.Router) {
+			r.Use(middlewares.NewRateLimiter(redisClient, "3-H"))
+			r.Post("/contact", contactHandler.HandleSubmit)
+		})
+	})
 
-    srv := &http.Server{
+	srv := &http.Server{
 		Addr:    fmt.Sprintf(":%d", cfg.AppPort),
 		Handler: r,
 	}

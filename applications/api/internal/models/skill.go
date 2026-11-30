@@ -4,7 +4,7 @@ type Skill struct {
 	ID               uint      `gorm:"primaryKey" json:"-"`
 	UUID             string    `json:"id"`
 	SkillCategoryID  uint      `json:"-"`
-    Category         *Category `gorm:"foreignKey:SkillCategoryID" json:"category,omitempty"`
+	Category         *Category `gorm:"foreignKey:SkillCategoryID" json:"category,omitempty"`
 	Name             string    `json:"name"`
 	Slug             string    `json:"slug"`
 	IconURL          string    `json:"icon_url"`
@@ -17,13 +17,13 @@ func (Skill) TableName() string {
 }
 
 type Category struct {
-    ID    uint   `gorm:"primaryKey" json:"-"`
-    Name  string `json:"name"`
-    Slug  string `json:"slug"`
-    Order int    `json:"order"`
-    Skills []Skill `gorm:"foreignKey:SkillCategoryID" json:"skills,omitempty"`
+	ID     uint    `gorm:"primaryKey" json:"-"`
+	Name   string  `json:"name"`
+	Slug   string  `json:"slug"`
+	Order  int     `json:"order"`
+	Skills []Skill `gorm:"foreignKey:SkillCategoryID" json:"skills,omitempty"`
 }
 
 func (Category) TableName() string {
-    return "skill_categories"
+	return "skill_categories"
 }

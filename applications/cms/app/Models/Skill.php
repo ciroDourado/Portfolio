@@ -19,7 +19,7 @@ class Skill extends Model
         'slug',
         'icon_url',
         'proficiency_level',
-        'is_highlight'
+        'is_highlight',
     ];
 
     protected $casts = [

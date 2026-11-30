@@ -5,13 +5,13 @@ import (
 	"net/http"
 	"net/url"
 
-    "github.com/go-chi/chi/v5"
 	"github.com/cirodourado/portfolio/applications/api/internal/repositories"
+	"github.com/go-chi/chi/v5"
 )
 
 type ProjectHandler struct {
 	projectRepository repositories.ProjectRepository
-    storageURL        *url.URL
+	storageURL        *url.URL
 }
 
 func NewProjectHandler(projectRepository repositories.ProjectRepository, storageURL *url.URL) *ProjectHandler {
@@ -26,12 +26,12 @@ func (ph *ProjectHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-    for i := range projects {
-        if projects[i].ThumbnailURL != nil {
-            thumbnailURL := ph.storageURL.JoinPath(*projects[i].ThumbnailURL).String()
-            projects[i].ThumbnailURL = &thumbnailURL
-        }
-    }
+	for i := range projects {
+		if projects[i].ThumbnailURL != nil {
+			thumbnailURL := ph.storageURL.JoinPath(*projects[i].ThumbnailURL).String()
+			projects[i].ThumbnailURL = &thumbnailURL
+		}
+	}
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(projects)
@@ -50,10 +50,10 @@ func (ph *ProjectHandler) GetBySlug(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-    if project.ThumbnailURL != nil {
-	    thumbnailURL := ph.storageURL.JoinPath(*project.ThumbnailURL).String()
-	    project.ThumbnailURL = &thumbnailURL
-    }
+	if project.ThumbnailURL != nil {
+		thumbnailURL := ph.storageURL.JoinPath(*project.ThumbnailURL).String()
+		project.ThumbnailURL = &thumbnailURL
+	}
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(project)

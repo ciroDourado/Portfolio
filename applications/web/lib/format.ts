@@ -62,6 +62,19 @@ export function formatDuration(start: string | null | undefined, end: string | n
     return parts.join(' e ');
 }
 
+export function formatWorkload(minutes: number | null | undefined): string | null {
+    if (!minutes || minutes < 0) return null;
+
+    const hours = Math.floor(minutes / 60);
+    const rest = minutes % 60;
+    const parts: string[] = [];
+
+    if (hours > 0) parts.push(`${hours} h`);
+    if (rest > 0) parts.push(`${rest} min`);
+
+    return parts.join(' ');
+}
+
 export function stripHtml(html: string | null | undefined): string {
     if (!html) return '';
 

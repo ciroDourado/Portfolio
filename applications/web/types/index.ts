@@ -83,7 +83,7 @@ export interface Course {
     title: string;
     issuer: string;
     description: string | null;
-    workload_hours: number | null;
+    workload_minutes: number | null;
     completed_at: string | null;
     credential_id: string | null;
     credential_url: string | null;

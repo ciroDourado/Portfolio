@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Courses\Schemas;
 
+use App\Models\Course;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Schema;
 
@@ -18,8 +19,9 @@ class CourseInfolist
                 TextEntry::make('description')
                     ->placeholder('-')
                     ->columnSpanFull(),
-                TextEntry::make('workload_hours')
-                    ->suffix(' h')
+                TextEntry::make('workload_minutes')
+                    ->label('Workload')
+                    ->formatStateUsing(fn (?int $state): ?string => Course::formatWorkload($state))
                     ->placeholder('-'),
                 TextEntry::make('completed_at')
                     ->date()

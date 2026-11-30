@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Courses\Tables;
 
+use App\Models\Course;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -20,8 +21,9 @@ class CoursesTable
                     ->searchable(),
                 TextColumn::make('issuer')
                     ->searchable(),
-                TextColumn::make('workload_hours')
-                    ->suffix(' h')
+                TextColumn::make('workload_minutes')
+                    ->label('Workload')
+                    ->formatStateUsing(fn (?int $state): ?string => Course::formatWorkload($state))
                     ->placeholder('-')
                     ->sortable(),
                 TextColumn::make('completed_at')

@@ -2,7 +2,7 @@ import { LuArrowUpRight } from 'react-icons/lu';
 import Reveal from '@/components/ui/Reveal';
 import SectionHeading from '@/components/ui/SectionHeading';
 import SpotlightGroup from '@/components/ui/SpotlightGroup';
-import { formatMonthYear, formatPeriod, formatYear, pad } from '@/lib/format';
+import { formatMonthYear, formatPeriod, formatWorkload, formatYear, pad } from '@/lib/format';
 import { Course, Education, Language } from '@/types';
 
 interface EducationSectionProps {
@@ -183,7 +183,7 @@ export default function EducationSection({ index, education, languages, courses 
                                     const completed = formatMonthYear(course.completed_at);
                                     const links = courseLinks(course);
                                     const meta = [
-                                        course.workload_hours ? `${course.workload_hours} h` : null,
+                                        formatWorkload(course.workload_minutes),
                                         completed ? `concluído em ${completed}` : null,
                                     ]
                                         .filter(Boolean)

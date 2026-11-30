@@ -14,7 +14,7 @@ class Course extends Model
         'title',
         'issuer',
         'description',
-        'workload_hours',
+        'workload_minutes',
         'completed_at',
         'credential_id',
         'credential_url',
@@ -22,9 +22,30 @@ class Course extends Model
     ];
 
     protected $casts = [
-        'workload_hours' => 'integer',
+        'workload_minutes' => 'integer',
         'completed_at' => 'date',
     ];
+
+    public static function formatWorkload(?int $minutes): ?string
+    {
+        if (! $minutes || $minutes < 0) {
+            return null;
+        }
+
+        $hours = intdiv($minutes, 60);
+        $rest = $minutes % 60;
+        $parts = [];
+
+        if ($hours > 0) {
+            $parts[] = $hours.' h';
+        }
+
+        if ($rest > 0) {
+            $parts[] = $rest.' min';
+        }
+
+        return implode(' ', $parts);
+    }
 
     public function uniqueIds(): array
     {

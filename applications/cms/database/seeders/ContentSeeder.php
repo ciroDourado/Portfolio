@@ -38,6 +38,17 @@ class ContentSeeder extends Seeder
         'description' => 'Inglês em nível profissional de trabalho (B2) e espanhol (B1). Na OneBit, atuei em um time remoto 100% em inglês.',
     ];
 
+    private const PREVIOUS_MEVEN = [
+        'summary' => 'Backend em Laravel 12 e MySQL de um e-commerce multi-loja: otimização de consultas com medição, filas com retentativas e mais de 1.400 testes em Pest.',
+        'intro' => 'Trabalho freelance para a VoidSeek, como desenvolvedor backend do Meven, um e-commerce multi-loja.',
+    ];
+
+    private const PREVIOUS_ACADEMIC_SITE = [
+        'title' => 'Site Cassia Raquel',
+        'slug' => 'site-cassia-raquel',
+        'intro' => 'Site de uma página que apresenta o serviço de normalização de trabalhos acadêmicos (ABNT) da Cassia Raquel e leva o visitante ao pedido de orçamento.',
+    ];
+
     private array $summary = [];
 
     private array $revisions = [];
@@ -47,6 +58,7 @@ class ContentSeeder extends Seeder
         DB::transaction(function (): void {
             $this->reviseSkills();
             $this->reviseSoftSkills();
+            $this->reviseAcademicSite();
             $this->seedProfile();
             $this->seedSkills();
             $this->seedExperiences();
@@ -55,6 +67,7 @@ class ContentSeeder extends Seeder
             $this->seedProjects();
             $this->revisePortfolio();
             $this->reviseHackathon();
+            $this->reviseMeven();
             $this->seedSoftSkills();
         });
 
@@ -162,6 +175,57 @@ class ContentSeeder extends Seeder
         $this->revise(
             'projeto 2º Hackathon CREA-MA, link do repositório',
             Project::query()->where('slug', 'hackathon-crea-ma')->first(),
+            ['repository_url' => null],
+            ['repository_url' => $current['repository']],
+        );
+    }
+
+    private function reviseMeven(): void
+    {
+        $project = Project::query()->where('slug', 'meven')->first();
+        $current = collect($this->projects())->firstWhere('slug', 'meven');
+        $previous = self::PREVIOUS_MEVEN;
+
+        $this->revise(
+            'projeto Meven, resumo como participação',
+            $project,
+            ['short_description' => $previous['summary']],
+            ['short_description' => $current['summary']],
+        );
+
+        $this->revise(
+            'projeto Meven, texto como participação',
+            $project,
+            ['content' => $this->projectContent($previous['intro'], $current['bullets'])],
+            ['content' => $this->projectContent($current['intro'], $current['bullets'])],
+        );
+    }
+
+    private function reviseAcademicSite(): void
+    {
+        $previous = self::PREVIOUS_ACADEMIC_SITE;
+        $current = collect($this->projects())->firstWhere('replaces', $previous['slug']);
+
+        if (Project::query()->where('slug', $current['slug'])->doesntExist()) {
+            $this->revise(
+                'projeto do site de normalização acadêmica, título, endereço e texto sem nome próprio',
+                Project::query()->where('slug', $previous['slug'])->first(),
+                [
+                    'title' => $previous['title'],
+                    'slug' => $previous['slug'],
+                    'content' => $this->projectContent($previous['intro'], $current['bullets']),
+                ],
+                [
+                    'title' => $current['title'],
+                    'slug' => $current['slug'],
+                    'content' => $this->projectContent($current['intro'], $current['bullets']),
+                ],
+            );
+        }
+
+        $this->revise(
+            'projeto do site de normalização acadêmica, link do repositório',
+            Project::query()->where('slug', $current['slug'])->first(),
             ['repository_url' => null],
             ['repository_url' => $current['repository']],
         );
@@ -321,6 +385,14 @@ class ContentSeeder extends Seeder
     private function seedProjects(): void
     {
         foreach ($this->projects() as $data) {
+            $replaces = $data['replaces'] ?? null;
+
+            if ($replaces && Project::query()->where('slug', $replaces)->exists()) {
+                $this->track('Projetos', false);
+
+                continue;
+            }
+
             $project = Project::query()->firstOrCreate(
                 ['slug' => $data['slug']],
                 [
@@ -615,8 +687,8 @@ class ContentSeeder extends Seeder
             [
                 'title' => 'Meven',
                 'slug' => 'meven',
-                'summary' => 'Backend em Laravel 12 e MySQL de um e-commerce multi-loja: otimização de consultas com medição, filas com retentativas e mais de 1.400 testes em Pest.',
-                'intro' => 'Trabalho freelance para a VoidSeek, como desenvolvedor backend do Meven, um e-commerce multi-loja.',
+                'summary' => 'Participação como desenvolvedor backend freelance no Meven, e-commerce multi-loja da VoidSeek: otimização de consultas com medição, filas com retentativas e mais de 1.400 testes em Pest.',
+                'intro' => 'O Meven é um e-commerce multi-loja da VoidSeek. Não é um projeto de minha autoria: participei como desenvolvedor backend freelance, e o que segue é a parte em que trabalhei.',
                 'bullets' => [
                     'Backend em Laravel 12 e MySQL.',
                     'Otimização de consultas com medição: índices compostos e resumo de pedidos de cinco consultas para duas.',
@@ -648,10 +720,11 @@ class ContentSeeder extends Seeder
                 'skills' => ['go', 'gin', 'gorm', 'mysql', 'redis'],
             ],
             [
-                'title' => 'Site Cassia Raquel',
-                'slug' => 'site-cassia-raquel',
+                'title' => 'Site de normalização acadêmica',
+                'slug' => 'site-normalizacao-academica',
+                'replaces' => self::PREVIOUS_ACADEMIC_SITE['slug'],
                 'summary' => 'Site de uma página em HTML, CSS e JavaScript puros para um serviço de normalização de trabalhos acadêmicos (ABNT), no ar na Magalu Cloud com deploy por GitHub Actions.',
-                'intro' => 'Site de uma página que apresenta o serviço de normalização de trabalhos acadêmicos (ABNT) da Cassia Raquel e leva o visitante ao pedido de orçamento.',
+                'intro' => 'Site de uma página que apresenta um serviço de normalização de trabalhos acadêmicos (ABNT) e leva o visitante ao pedido de orçamento.',
                 'bullets' => [
                     'HTML, CSS e JavaScript puros, sem framework e sem bibliotecas: uma folha de estilo, um script de pouco mais de cem linhas e ilustrações em SVG no próprio HTML.',
                     'Pedido de orçamento sem backend: o formulário monta a mensagem e abre a conversa no WhatsApp.',
@@ -659,7 +732,7 @@ class ContentSeeder extends Seeder
                     'Link para pular ao conteúdo, foco visível, layout responsivo com container queries e folha de estilo para impressão.',
                     'No ar na mesma VM deste portfólio, na Magalu Cloud: arquivos estáticos servidos pelo Caddy com TLS e publicados por GitHub Actions com rsync via SSH.',
                 ],
-                'repository' => null,
+                'repository' => 'https://github.com/ciroDourado/NormalizacaoAcademica',
                 'live' => 'https://raquel.cirodourado.cloud',
                 'start' => '2026-11-01',
                 'end' => '2026-11-01',
@@ -706,6 +779,28 @@ class ContentSeeder extends Seeder
                 'end' => '2026-10-01',
                 'featured' => false,
                 'skills' => ['java', 'spring-boot', 'spring-modulith', 'postgresql', 'testcontainers', 'docker'],
+            ],
+            [
+                'title' => 'Meta ERP',
+                'slug' => 'meta-erp',
+                'summary' => 'Estudo de caso: API em Laravel 11 e app em React Native para o controle de produção de uma indústria, com roteiros, ordens de execução e apontamento de atividades. Feito sob medida, não chegou à produção.',
+                'intro' => 'Estudo de caso de um sistema de controle de produção feito sob medida pela CodeCrafts, agência de que fui cofundador, para a Meta Indústria. O projeto não chegou a entrar em produção. Escrevi quase toda a API e boa parte do app móvel.',
+                'bullets' => [
+                    'API em Laravel 11 (PHP 8.2) e MySQL, versionada em /v1, com 17 recursos REST: produtos, peças, matérias-primas, roteiros, etapas, máquinas, estações de trabalho, ordens de execução e usuários.',
+                    'Chão de fábrica: a ordem de execução segue as etapas do roteiro, e cada atividade pode ser iniciada, pausada, retomada e finalizada, com o histórico gravado em eventos.',
+                    'Estados da ordem e da atividade modelados como classes próprias: aguardando execução, em execução, pausada, finalizada e cancelada.',
+                    'Dois perfis de usuário, gestor e secundário (o operador), com login por Laravel Fortify e Sanctum.',
+                    'Camadas separadas: validação em form requests, listagens em classes de consulta, repositórios e resources para o formato de saída.',
+                    'App em React Native 0.76 com Expo 52, Expo Router, TypeScript e NativeWind, organizado por domínio e com clientes REST próprios.',
+                    'Ambiente local em Docker Compose com Nginx, MySQL, phpMyAdmin e Mailpit.',
+                    'Código fechado: foi um projeto para cliente.',
+                ],
+                'repository' => null,
+                'live' => null,
+                'start' => '2024-11-01',
+                'end' => '2025-03-01',
+                'featured' => false,
+                'skills' => ['php', 'laravel', 'mysql', 'docker', 'typescript', 'react'],
             ],
         ];
     }

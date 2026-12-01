@@ -4,7 +4,7 @@ namespace App\Filament\Resources\Courses\Schemas;
 
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\FusedGroup;
 use Filament\Schemas\Schema;
@@ -21,8 +21,12 @@ class CourseForm
                 TextInput::make('issuer')
                     ->required()
                     ->maxLength(255),
-                Textarea::make('description')
-                    ->rows(3)
+                RichEditor::make('description')
+                    ->toolbarButtons([
+                        ['bold', 'italic', 'link'],
+                        ['bulletList', 'orderedList'],
+                        ['undo', 'redo'],
+                    ])
                     ->columnSpanFull(),
                 FusedGroup::make([
                     TextInput::make('workload_hours_part')

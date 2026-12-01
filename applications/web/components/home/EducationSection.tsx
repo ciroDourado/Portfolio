@@ -2,7 +2,7 @@ import { LuArrowUpRight } from 'react-icons/lu';
 import Reveal from '@/components/ui/Reveal';
 import SectionHeading from '@/components/ui/SectionHeading';
 import SpotlightGroup from '@/components/ui/SpotlightGroup';
-import { formatMonthYear, formatPeriod, formatWorkload, formatYear, pad } from '@/lib/format';
+import { formatMonthYear, formatPeriod, formatWorkload, formatYear, hasContent, pad } from '@/lib/format';
 import { Course, Education, Language } from '@/types';
 
 interface EducationSectionProps {
@@ -201,10 +201,11 @@ export default function EducationSection({ index, education, languages, courses 
                                                 </div>
                                                 <p className="mt-1 text-sm text-muted">{course.issuer}</p>
                                                 {meta && <p className="mt-1.5 font-mono text-xs text-subtle">{meta}</p>}
-                                                {course.description && (
-                                                    <p className="mt-2.5 max-w-3xl text-sm leading-relaxed text-pretty text-muted">
-                                                        {course.description}
-                                                    </p>
+                                                {hasContent(course.description) && (
+                                                    <div
+                                                        className="prose prose-theme mt-2.5 max-w-3xl text-sm leading-relaxed text-pretty"
+                                                        dangerouslySetInnerHTML={{ __html: course.description ?? '' }}
+                                                    />
                                                 )}
                                                 {course.credential_id && (
                                                     <p className="mt-2.5 font-mono text-[11px] break-all text-subtle">

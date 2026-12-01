@@ -54,6 +54,7 @@ class ContentSeeder extends Seeder
             $this->seedLanguages();
             $this->seedProjects();
             $this->revisePortfolio();
+            $this->reviseHackathon();
             $this->seedSoftSkills();
         });
 
@@ -152,6 +153,18 @@ class ContentSeeder extends Seeder
         }
 
         $this->revisions[] = ['projeto Portfólio, tag Magalu Cloud', $applies];
+    }
+
+    private function reviseHackathon(): void
+    {
+        $current = collect($this->projects())->firstWhere('slug', 'hackathon-crea-ma');
+
+        $this->revise(
+            'projeto 2º Hackathon CREA-MA, link do repositório',
+            Project::query()->where('slug', 'hackathon-crea-ma')->first(),
+            ['repository_url' => null],
+            ['repository_url' => $current['repository']],
+        );
     }
 
     private function revise(string $label, ?Model $record, array $previous, array $current): void
@@ -627,12 +640,72 @@ class ContentSeeder extends Seeder
                     'Microsserviços em Go: API em Gin com GORM e MySQL e worker com fila no Redis.',
                     'OCR com Tesseract e extração de dados por LLM.',
                 ],
-                'repository' => null,
+                'repository' => 'https://github.com/ciroDourado/CAT-lise',
                 'live' => null,
                 'start' => '2026-03-01',
                 'end' => '2026-03-01',
                 'featured' => false,
                 'skills' => ['go', 'gin', 'gorm', 'mysql', 'redis'],
+            ],
+            [
+                'title' => 'Site Cassia Raquel',
+                'slug' => 'site-cassia-raquel',
+                'summary' => 'Site de uma página em HTML, CSS e JavaScript puros para um serviço de normalização de trabalhos acadêmicos (ABNT), no ar na Magalu Cloud com deploy por GitHub Actions.',
+                'intro' => 'Site de uma página que apresenta o serviço de normalização de trabalhos acadêmicos (ABNT) da Cassia Raquel e leva o visitante ao pedido de orçamento.',
+                'bullets' => [
+                    'HTML, CSS e JavaScript puros, sem framework e sem bibliotecas: uma folha de estilo, um script de pouco mais de cem linhas e ilustrações em SVG no próprio HTML.',
+                    'Pedido de orçamento sem backend: o formulário monta a mensagem e abre a conversa no WhatsApp.',
+                    'Sumário que se atualiza sozinho, navegação que marca a seção visível e animações desligadas para quem prefere movimento reduzido.',
+                    'Link para pular ao conteúdo, foco visível, layout responsivo com container queries e folha de estilo para impressão.',
+                    'No ar na mesma VM deste portfólio, na Magalu Cloud: arquivos estáticos servidos pelo Caddy com TLS e publicados por GitHub Actions com rsync via SSH.',
+                ],
+                'repository' => null,
+                'live' => 'https://raquel.cirodourado.cloud',
+                'start' => '2026-11-01',
+                'end' => '2026-11-01',
+                'featured' => false,
+                'skills' => ['github-actions', 'magalu-cloud'],
+            ],
+            [
+                'title' => 'Pix em lote',
+                'slug' => 'pix-em-lote',
+                'summary' => 'Microsserviço em PHP 8.3, sem framework, para Pix em lote: fila própria em MySQL, workers sob Supervisor com lock otimista e integração com o Banco do Brasil.',
+                'intro' => 'Microsserviço que desenvolvi na OneBit para a geração de Pix em lote de um cliente.',
+                'bullets' => [
+                    'PHP 8.3 sem framework, com bibliotecas internas próprias (http, validator, logger e environment) como pacotes Composer de path.',
+                    'API autenticada que valida e enfileira cada solicitação e responde na hora; o processamento acontece fora da requisição.',
+                    'Fila própria em MySQL: workers sob Supervisor reservam cada item por lock otimista, e o que falha fica registrado com o erro e o número de tentativas.',
+                    'Integração com a API de arrecadação do Banco do Brasil e aviso do resultado ao sistema do cliente por webhook.',
+                    'Docker Compose (Nginx, PHP-FPM, MySQL e Supervisor) e deploy por GitHub Actions com Composer, rsync e SSH.',
+                    'Resultado: tempo operacional do cliente de horas para segundos.',
+                ],
+                'repository' => null,
+                'live' => null,
+                'start' => '2025-10-01',
+                'end' => '2025-12-01',
+                'featured' => false,
+                'skills' => ['php', 'mysql', 'docker', 'github-actions'],
+            ],
+            [
+                'title' => 'Gateway de biometria',
+                'slug' => 'gateway-biometria',
+                'summary' => 'Microsserviço em Java 25 e Spring Boot 4 que coloca três provedores de biometria facial (Serpro, unico e idwall) atrás de um contrato único, em monólito modular com Spring Modulith.',
+                'intro' => 'Microsserviço de validação biométrica que projetei e escrevi do zero: recebe um CPF e uma selfie, consulta o provedor contratado e devolve um resultado normalizado, sem que quem chama saiba qual fornecedor está por trás.',
+                'bullets' => [
+                    'Abstração do fornecedor: uma porta e um adaptador por provedor (Serpro Datavalid, unico IDCloud e idwall), com um só ativo por vez; trocar de provedor é uma variável de ambiente.',
+                    'Resultado normalizado: a semântica de cada provedor vira um conjunto único de status, um score de 0 a 1 e a prova de vida.',
+                    'Arquitetura limpa em monólito modular, hexagonal por módulo (Spring Modulith): os módulos conversam por eventos com registro de publicação, e testes de arquitetura verificam as fronteiras no build.',
+                    'LGPD: a selfie nunca é persistida; cada validação fica registrada sem a imagem e gera trilha de auditoria.',
+                    'Provedor falso e determinístico para desenvolver e integrar antes das credenciais reais, recusado no perfil de produção.',
+                    'Java 25, Spring Boot 4.1, Spring Security com JWT, Spring Data JPA, Flyway, PostgreSQL 16, OpenFeign e Testcontainers, com nove ADRs registrando as decisões.',
+                    'Código fechado: foi desenvolvido em contexto profissional e o projeto foi descontinuado.',
+                ],
+                'repository' => null,
+                'live' => null,
+                'start' => '2026-10-01',
+                'end' => '2026-10-01',
+                'featured' => false,
+                'skills' => ['java', 'spring-boot', 'spring-modulith', 'postgresql', 'testcontainers', 'docker'],
             ],
         ];
     }

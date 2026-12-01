@@ -17,6 +17,8 @@ class CourseInfolist
                 TextEntry::make('title'),
                 TextEntry::make('issuer'),
                 TextEntry::make('description')
+                    ->html()
+                    ->prose()
                     ->placeholder('-')
                     ->columnSpanFull(),
                 TextEntry::make('workload_minutes')
